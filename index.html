@@ -334,23 +334,27 @@ footer p{margin:0 auto;max-width:90ch;text-align:center}
    ===================================================================== */
 const CONFIG = {
   nombreWiki: "PokeBearsDex",            // Nombre de la web: cámbialo cuando quieras
-  carpetaImagenes: "./IMAGENES/",
-  carpetaAudios: "./AUDIOS/",
-  // Se prueban en este orden. La primera es la que usan tus archivos reales.
-  extImagen: ["jpeg", "png", "jpg", "webp"],
+  // Los archivos de cada familia van en su propia carpeta:
+  //   ./POKEMON/<carpeta de la familia>/IMAGENES/  y  .../AUDIOS/
+  carpetaPokemon: "./POKEMON/",
+  // Se prueban en este orden. La primera es la que usan tus archivos.
+  extImagen: ["webp", "jpeg", "png", "jpg"],
   extAudio: ["mp3", "wav", "ogg"],
   espaciosBloqueados: 8,            // Casillas "Próximamente" tras el último registro
   destacado: "mega-apukuru"         // id del Pokémon que aparece en la portada
 };
 
 /* =====================================================================
-   2. LÍNEAS EVOLUTIVAS (opcional)
-   Texto común a toda una familia. Si una especie usa una "linea" que no
-   está aquí, la web funciona igual.
+   2. LÍNEAS EVOLUTIVAS
+   Añade una entrada por familia. "carpeta" es el nombre exacto de su
+   carpeta dentro de POKEMON (respeta mayúsculas y espacios).
+   Ejemplo mínimo:   nuevo: { nombre: "Línea de Nuevo", carpeta: "Linea Nuevo" }
+   "concepto" y "shiny" son textos opcionales comunes a toda la familia.
    ===================================================================== */
 const LINEAS = {
   cuervo: {
     nombre: "Línea de Kullkito",
+    carpeta: "Linea Kullkito",
     concepto: "La línea de Kullkito es nativa de la región, no una forma regional, y está inspirada en los cuervos y en la cosmología andina de Kay Pacha, el mundo terrenal, y Uku Pacha, el inframundo. Sus miembros son orgullosos, de temperamento fuerte y fáciles de enfadar, pero profundamente leales, a su manera, hacia los entrenadores que demuestran respeto y valía.",
     shiny: "En toda la línea, el variocolor cambia el plumaje a blanco o tonos níveos y plateados, con los detalles y la energía en rojo sangre o carmesí y los ojos de color violeta eléctrico."
   }
@@ -367,11 +371,11 @@ const LINEAS = {
     id: "nuevo",                    // único, en minúsculas y sin espacios
     dex: 4,                         // número de Pokédex
     nombre: "Nuevo",                // debe coincidir con los archivos:
-                                    //   IMAGENES/Nuevo macho.png, Nuevo macho Shiny.png,
-                                    //   Nuevo hembra.png, Nuevo hembra Shiny.png
+                                    //   IMAGENES/Nuevo macho.webp, Nuevo macho Shiny.webp,
+                                    //   Nuevo hembra.webp, Nuevo hembra Shiny.webp
                                     //   AUDIOS/Nuevo.mp3
-    generos: ["macho", "hembra"],   // [] si no tiene género: usa "Nuevo.png" y "Nuevo Shiny.png"
-    linea: "nuevo",                 // el mismo texto en toda su familia evolutiva
+    generos: ["macho", "hembra"],   // [] si no tiene género: usa "Nuevo.webp" y "Nuevo Shiny.webp"
+    linea: "nuevo",                 // la clave de su familia en LINEAS (de ahí sale su carpeta)
     tipos: ["planta", "dragon"],    // claves de la lista TIPOS (sin tildes)
     categoria: "...", altura: "1,0 m", peso: "10,0 kg",
     habilidad: { nombre: "...", texto: "..." },
@@ -594,8 +598,10 @@ function profundidad(p, vistos = 0) {
 
 /* ---------- Imágenes con extensión alternativa ---------- */
 let extBuena = CONFIG.extImagen[0];
-const archivo = (p, genero, shiny) => p.nombre + (genero ? " " + genero : "") + (shiny ? " Shiny" : "");
-const rutaImg = (base, ext) => CONFIG.carpetaImagenes + encodeURIComponent(base) + "." + ext;
+const carpetaDe = p => (LINEAS[p.linea] && LINEAS[p.linea].carpeta) || p.nombre;
+const codificar = ruta => CONFIG.carpetaPokemon + ruta.split("/").map(encodeURIComponent).join("/");
+const archivo = (p, genero, shiny) => carpetaDe(p) + "/IMAGENES/" + p.nombre + (genero ? " " + genero : "") + (shiny ? " Shiny" : "");
+const rutaImg = (base, ext) => codificar(base) + "." + ext;
 const SIN_IMAGEN = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><path fill="#a9a5b5" d="M125 110h50v35h35v35h35v50h-35v35h-35v35h-50v-35H90v-35H55v-50h35v-35h35z"/><text x="150" y="345" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#4a4654">Imagen no disponible</text></svg>');
 const img = (p, g, s, alt, extra = 'loading="lazy"') => {
   const base = archivo(p, g, s);
@@ -683,7 +689,7 @@ function vistaPortada() {
   <div class="portada">
     <div>
       <h1>Los cuervos que vigilan dos mundos</h1>
-      <p class="lema">${linea ? linea.concepto : enlacesPlano(d.intro || "")}</p>
+      <p class="lema">${linea && linea.concepto ? linea.concepto : enlacesPlano(d.intro || "")}</p>
       <div class="etapas">${familia(d).map(p => `<a class="boton" href="#/pokemon/${p.id}">${p.nombre}</a>`).join("")}</div>
     </div>
     <a class="losa" href="#/pokemon/${d.id}">${img(d, primerGenero(d), false, d.nombre, "")}</a>
@@ -721,7 +727,7 @@ const parrafos = a => a.map(t => `<p>${enlaces(t)}</p>`).join("");
 
 function secciones(p) {
   const fam = familia(p), linea = LINEAS[p.linea], s = [];
-  if (p.intro) s.push(["introduccion", "Introducción", `<p class="lema">${enlaces(p.intro)}</p>${linea ? `<p>${linea.concepto}</p>` : ""}`]);
+  if (p.intro) s.push(["introduccion", "Introducción", `<p class="lema">${enlaces(p.intro)}</p>${linea && linea.concepto ? `<p>${linea.concepto}</p>` : ""}`]);
   if (p.biologia) s.push(["biologia", "Biología y comportamiento", p.biologia.map(b => `<h3>${b.titulo}</h3>${parrafos(b.parrafos)}`).join("")]);
   if (p.genero) s.push(["genero", "Diferencias de género", `<p>${enlaces(p.genero.texto)}</p>
     <div class="generos">${generosDe(p).map(g => `<figure><div class="losa">${img(p, g, false, `${p.nombre} ${g}`)}</div><figcaption><b class="${g[0]}">${g === "macho" ? "♂ Macho" : "♀ Hembra"}</b>${p.genero[g] || ""}</figcaption></figure>`).join("")}</div>`]);
@@ -847,7 +853,7 @@ function pararGrito() { if (audio) { audio.pause(); audio = null; } }
 function prepararGrito(p) {
   pararGrito();
   const a = audio = document.createElement("audio"), caja = $("#grito"), tiempo = $("#tiempo"), onda = $("#onda");
-  const rutas = CONFIG.extAudio.map(x => CONFIG.carpetaAudios + encodeURIComponent(p.nombre) + "." + x);
+  const rutas = CONFIG.extAudio.map(x => codificar(carpetaDe(p) + "/AUDIOS/" + p.nombre) + "." + x);
   a.preload = "metadata";
   rutas.forEach((r, i) => {
     const f = document.createElement("source"); f.src = r;
