@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokeBearsDex, la enciclopedia de la Pokédex regional</title>
+<meta name="description" content="Enciclopedia de una Pokédex regional original de inspiración andina: Kullkito, Qillqay, Apukuru y Mega-Apukuru.">
+<meta name="theme-color" content="#14161b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d6ae5b' d='M9 1h6v4h4v4h4v6h-4v4h-4v4H9v-4H5v-4H1V9h4V5h4z'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%2314161b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya:wght@600;700&display=swap">
+<style>
+:root{
+  --fondo:#14161b; --panel:#1d2027; --panel-2:#272b34; --linea:#3a3f4b;
+  --texto:#e8e5de; --suave:#aeadb3;
+  --oro:#d6ae5b; --violeta:#b9a0f2; --carmesi:#ee7386; --acero:#a3b8c6;
+  --losa:#e9e6ee;
+  --acento:var(--violeta);
+  --titulos:"Alegreya",Georgia,"Times New Roman",serif;
+  --cuerpo:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  --greca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='12'%3E%3Cpath d='M0 11H4V7.5H8V4H12V1H16V4H20V7.5H24V11H28' fill='none' stroke='%23d6ae5b' stroke-width='1.5'/%3E%3C/svg%3E");
+  --barra:60px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--texto);font:400 1.09rem/1.6 var(--cuerpo);font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:var(--titulos);line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0 0 1em;max-width:72ch}
+a{color:var(--violeta);text-underline-offset:3px}
+a:hover{color:#fff}
+img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+main:focus{outline:none}
+.oculto-visual{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.saltar{position:absolute;left:-999px;top:8px;z-index:99;background:var(--oro);color:#14161b;padding:8px 14px}
+.saltar:focus{left:8px}
+
+/* ---------- Barra superior ---------- */
+.superior{position:sticky;top:0;z-index:30;height:var(--barra);background:#0f1115;border-bottom:1px solid var(--linea)}
+.superior-int{max-width:1440px;height:100%;margin:auto;padding:0 20px;display:flex;align-items:center;gap:20px}
+.marca{display:flex;align-items:center;gap:10px;font:700 1.5rem/1 var(--titulos);color:var(--texto);text-decoration:none}
+.marca svg{width:28px;height:28px}
+.superior nav{display:flex;gap:2px;margin-left:auto}
+.superior nav a,.superior nav button{padding:9px 13px;border:0;background:none;border-radius:4px;color:var(--suave);text-decoration:none;font-weight:500;white-space:nowrap}
+.superior nav a:hover,.superior nav button:hover{background:var(--panel-2);color:var(--texto)}
+.superior nav a[aria-current]{color:var(--oro)}
+.abre-menu{display:none;border:1px solid var(--linea);background:var(--panel);border-radius:4px;padding:7px 11px}
+.greca{height:12px;background:var(--greca) repeat-x left center;opacity:.75}
+
+/* ---------- Estructura ---------- */
+.marco{max-width:1440px;margin:auto;display:grid;grid-template-columns:264px minmax(0,1fr)}
+.lateral{position:sticky;top:var(--barra);align-self:start;height:calc(100vh - var(--barra));overflow-y:auto;padding:22px 16px 30px 20px;border-right:1px solid var(--linea);scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
+.lateral h2{font-size:1.15rem;margin:0 0 10px}
+main{padding:28px 32px 60px;min-width:0}
+.buscador{width:100%;padding:10px 12px;border:1px solid #6a7080;border-radius:4px;background:var(--fondo)}
+.buscador::placeholder{color:var(--suave)}
+.lista{list-style:none;margin:14px 0 0;padding:0}
+.lista a,.lista .bloq{display:grid;grid-template-columns:44px 1fr auto;gap:11px;align-items:center;padding:6px 8px;border-radius:4px;text-decoration:none;color:var(--texto);line-height:1.25}
+.lista a:hover{background:var(--panel-2)}
+.lista a[aria-current]{background:var(--panel-2);box-shadow:inset 3px 0 0 var(--oro)}
+.lista .mini{width:44px;height:44px;border-radius:4px;background:var(--losa);overflow:hidden}
+.lista .mini img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.lista .num{color:var(--suave);font-size:.9rem;font-variant-numeric:lining-nums tabular-nums}
+.lista .bloq{color:var(--suave)}
+.lista .bloq .mini{background:repeating-linear-gradient(135deg,var(--panel) 0 5px,var(--panel-2) 5px 10px)}
+.puntos{display:flex;gap:4px;margin-top:3px;font-size:.88rem;color:var(--suave)}
+
+/* ---------- Tipos ---------- */
+.tipo{display:inline-block;min-width:78px;padding:3px 10px;border-radius:3px;background:var(--t);color:#fff;font-weight:700;font-size:.92rem;line-height:1.4;text-align:center;text-decoration:none}
+a.tipo:hover{color:#fff;filter:brightness(1.15)}
+.tipos{display:flex;flex-wrap:wrap;gap:5px}
+
+/* ---------- Portada ---------- */
+.portada{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,370px);gap:36px;align-items:center;margin-bottom:34px}
+.portada h1{font-size:clamp(2.1rem,4.4vw,3.3rem);margin-bottom:.35em}
+.portada .etapas{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.boton{display:inline-block;padding:9px 16px;border:1px solid var(--oro);border-radius:4px;color:var(--oro);text-decoration:none;font-weight:700}
+.boton:hover{background:var(--oro);color:#14161b}
+.losa{background:var(--losa);border-radius:6px;overflow:hidden}
+.losa img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.portada .losa{aspect-ratio:4/5;display:block}
+.indice-cab{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;margin:26px 0 14px;scroll-margin-top:calc(var(--barra) + 16px)}
+.indice-cab h2{font-size:1.75rem}
+.indice-cab p{margin:0;color:var(--suave)}
+.indice-cab .buscador{width:min(100%,330px);margin-left:auto;background:var(--panel)}
+.filtros{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+.filtros a{opacity:.72}
+.filtros a:hover,.filtros a[aria-current]{opacity:1}
+.filtros a[aria-current]{outline:2px solid var(--oro);outline-offset:2px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px}
+.tarjeta{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--linea);border-radius:6px;overflow:hidden;text-decoration:none;color:var(--texto)}
+a.tarjeta:hover{border-color:var(--oro);color:var(--texto)}
+.tarjeta .losa{border-radius:0;aspect-ratio:1/1.08}
+.tarjeta .pie{padding:12px 14px 14px}
+.tarjeta .num{color:var(--suave);font-size:.94rem;font-variant-numeric:lining-nums tabular-nums}
+.tarjeta h3{font-size:1.32rem;margin:1px 0 9px}
+.tarjeta.bloq{border-style:dashed;color:var(--suave)}
+.tarjeta.bloq .hueco{flex:1;min-height:150px;display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--panel) 0 9px,#21242c 9px 18px)}
+.tarjeta.bloq svg{width:70px;fill:#3d424f}
+.tarjeta.bloq h3{font-size:1.12rem;margin:1px 0 0}
+.vacio{padding:34px;border:1px dashed var(--linea);border-radius:6px;color:var(--suave);grid-column:1/-1}
+
+/* ---------- Artículo ---------- */
+.migas{font-size:.98rem;color:var(--suave);margin-bottom:6px}
+.art-titulo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:14px}
+.art-titulo h1{font-size:clamp(2rem,4vw,2.9rem)}
+.art-titulo span{color:var(--suave);font-size:1.15rem}
+.etapas-barra{position:sticky;top:var(--barra);z-index:20;display:flex;overflow-x:auto;background:var(--fondo);border-bottom:2px solid var(--oro);margin-bottom:22px;scrollbar-width:none}
+.etapas-barra a{padding:10px 18px;color:var(--suave);text-decoration:none;font-weight:700;white-space:nowrap;border-radius:4px 4px 0 0}
+.etapas-barra a:focus-visible{outline-offset:-2px}
+.etapas-barra a:hover{background:var(--panel);color:var(--texto)}
+.etapas-barra a[aria-current]{background:var(--oro);color:#14161b}
+.articulo section{scroll-margin-top:calc(var(--barra) + 62px);margin-bottom:34px}
+.articulo section>h2{overflow:hidden;font-size:1.72rem;padding-bottom:7px;margin-bottom:14px;border-bottom:1px solid var(--linea)}
+.articulo h3{font-size:1.25rem;margin:1.1em 0 .4em;color:var(--oro)}
+.lema{font-size:1.18rem}
+.contenido{display:table;background:var(--panel);border:1px solid var(--linea);border-radius:6px;padding:13px 22px 13px 18px;margin:0 0 30px}
+.contenido h2{font-size:1.1rem;margin-bottom:5px}
+.contenido ol{margin:0;padding-left:1.4em}
+.contenido li{padding:1px 0}
+.contenido li::marker{color:var(--suave)}
+
+/* Infobox */
+.infobox{float:right;width:344px;margin:0 0 26px 32px;background:var(--panel);border:1px solid var(--acento);border-radius:6px;overflow:hidden;transition:border-color .3s}
+.infobox.shiny{--acento:var(--carmesi)}
+.ib-tabs{display:flex;background:#0f1115}
+.ib-tabs a{flex:1 1 auto;padding:9px 4px;text-align:center;font-size:.94rem;font-weight:700;color:var(--suave);text-decoration:none;white-space:nowrap}
+.ib-tabs a:focus-visible{outline-offset:-2px}
+.ib-tabs a:hover{color:var(--texto)}
+.ib-tabs a[aria-current]{background:var(--panel);color:var(--acento);box-shadow:inset 0 2px 0 var(--acento)}
+.ib-cab{display:flex;justify-content:space-between;align-items:baseline;padding:11px 16px 9px}
+.ib-cab strong{font:700 1.45rem/1.1 var(--titulos)}
+.ib-cab span{color:var(--suave);font-variant-numeric:lining-nums tabular-nums}
+.ib-arte{display:block;width:100%;padding:0;border:0;border-radius:0;aspect-ratio:4/4.7;cursor:zoom-in}
+.ib-arte img{transition:opacity .15s}
+.ib-arte img.cargando{opacity:.35}
+.ib-leyenda{margin:0;padding:7px 16px;text-align:center;color:var(--suave);font-size:.98rem}
+.conmutadores{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 14px}
+.conmutador{display:flex;border:1px solid var(--linea);border-radius:4px;overflow:hidden}
+.conmutador button{flex:1;border:0;background:var(--fondo);padding:8px 3px;color:var(--suave);font-weight:700;font-size:.95rem;white-space:nowrap}
+.conmutador button:focus-visible{outline-offset:-2px}
+.conmutador button:hover{color:var(--texto)}
+.conmutador button[aria-pressed=true]{background:var(--acento);color:#14161b}
+.conmutadores .conmutador:only-child{grid-column:1/-1}
+.grito{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:12px 16px;background:#0f1115}
+.grito button{width:46px;height:46px;border-radius:50%;border:2px solid var(--acento);background:none;color:var(--acento);display:grid;place-items:center;padding:0}
+.grito button:hover{background:var(--acento);color:#14161b}
+.grito button svg{width:20px;fill:currentColor}
+.grito button .pausa,.grito.sonando .play{display:none}
+.grito.sonando .pausa{display:block}
+.grito.sonando button{animation:pulso 1s ease-out infinite}
+.onda{display:flex;align-items:center;gap:2px;height:42px}
+.onda i{flex:1;height:calc(var(--h)*100%);min-height:3px;border-radius:2px;background:#565c6b}
+.onda i.pasada{background:var(--acento)}
+.grito.sonando .onda i{animation:onda .5s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-73ms)}
+.grito .tiempo{font-size:.92rem;color:var(--suave);font-variant-numeric:lining-nums tabular-nums}
+.grito.error .onda{display:none}
+@keyframes onda{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
+@keyframes pulso{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--acento) 55%,transparent)}to{box-shadow:0 0 0 11px transparent}}
+.ficha{margin:0;padding:6px 16px 12px}
+.ficha>div{display:grid;grid-template-columns:112px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--linea);line-height:1.4}
+.ficha>div:last-child{border:0}
+.ficha dt{color:var(--suave)}
+.ficha dd{margin:0}
+
+/* Género */
+.generos{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:680px}
+.generos figure{margin:0;background:var(--panel);border:1px solid var(--linea);border-radius:6px;overflow:hidden}
+.generos .losa{border-radius:0;aspect-ratio:1/1.05}
+.generos figcaption{padding:12px 14px;line-height:1.45}
+.generos b{display:block;font-size:1.08rem}
+.m{color:#8fc0f5}.h{color:#f5a3c4}
+
+/* Evolución */
+.evo-caja{container-type:inline-size;overflow:hidden}
+.evo{display:flex;align-items:stretch}
+.evo-col{display:flex;flex-direction:column;gap:14px;flex:1 1 0;min-width:0}
+.evo-col:first-child{flex:0 1 16.4%}
+.evo-paso{display:flex;align-items:center;flex:1;min-width:0}
+.requisito{flex:0 0 40%;padding:0 9px;text-align:center;font-size:.95rem;line-height:1.3;color:var(--suave)}
+.requisito b{display:block;color:var(--oro)}
+.requisito svg{width:26px;display:block;margin:0 auto 4px;fill:none;stroke:var(--oro);stroke-width:2}
+.evo-tarjeta{flex:1;min-width:0;background:var(--panel);border:1px solid var(--linea);border-radius:6px;overflow:hidden;text-decoration:none;color:var(--texto);text-align:center}
+.evo-tarjeta:hover{border-color:var(--oro);color:var(--texto)}
+.evo-tarjeta[aria-current]{border-color:var(--oro);box-shadow:0 0 0 1px var(--oro)}
+.evo-tarjeta .losa{border-radius:0;aspect-ratio:1/1.1}
+.evo-tarjeta .pie{padding:9px 6px 11px}
+.evo-tarjeta strong{display:block;font:700 1.12rem/1.2 var(--titulos);margin-bottom:6px}
+.evo-tarjeta .tipos{justify-content:center}
+.evo-tarjeta .tipo{min-width:0;padding:2px 8px;font-size:.86rem}
+@container (max-width:860px){
+  .evo{flex-direction:column}
+  .evo-col:first-child{flex:none}
+  .evo-paso{flex-direction:column;align-items:stretch}
+  .requisito{padding:9px 4px}
+  .requisito svg{transform:rotate(90deg)}
+  .evo-tarjeta{display:grid;grid-template-columns:112px 1fr;align-items:center;text-align:left}
+  .evo-tarjeta .pie{padding:10px 16px}
+  .evo-tarjeta .tipos{justify-content:flex-start}
+}
+
+/* Entradas */
+.entradas{margin:0;display:grid;gap:10px;overflow:hidden}
+.entradas div{display:grid;grid-template-columns:120px 1fr;background:var(--panel);border:1px solid var(--linea);border-radius:6px;overflow:hidden}
+.entradas dt{padding:13px 14px;background:var(--panel-2);font-weight:700;color:var(--violeta)}
+.entradas div:nth-child(even) dt{color:var(--carmesi)}
+.entradas dd{margin:0;padding:13px 16px}
+
+/* Eficacia */
+.eficacia{display:grid;gap:8px;overflow:hidden}
+.eficacia>div{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;padding:11px 14px;background:var(--panel);border:1px solid var(--linea);border-radius:6px}
+.eficacia b{font-variant-numeric:lining-nums tabular-nums}
+.eficacia .mult{display:inline-block;min-width:2.5em;font-size:1.25rem;font-family:var(--titulos);color:var(--c)}
+
+/* Tablas y estadísticas */
+.tabla-caja{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--linea)}
+thead th{color:var(--suave);font-weight:500;font-size:.98rem}
+.n{text-align:right;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.stats th[scope=row]{font-weight:500;white-space:nowrap}
+.stats .barra-celda{width:55%;min-width:110px}
+.stats .barra{height:13px;border-radius:2px;background:var(--panel-2);overflow:hidden}
+.stats .barra i{display:block;height:100%;width:var(--w);background:var(--c);transform-origin:left;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.stats.espera .barra i{transform:scaleX(0)}
+.stats .barra-celda+td{color:var(--suave)}
+.stats tfoot th,.stats tfoot td{border:0;font-weight:700;color:var(--oro)}
+.sube{color:#86cf9a}.baja{color:var(--carmesi)}
+
+/* Movimientos */
+.firma{background:var(--panel);border:1px solid var(--oro);border-radius:6px;padding:16px 20px;margin-bottom:20px;overflow:hidden}
+.firma-cab{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
+.articulo .firma h3{margin:0;font-size:1.42rem;color:var(--texto)}
+.firma dl{display:flex;flex-wrap:wrap;gap:6px 28px;margin:12px 0 0}
+.firma dl div{display:flex;gap:7px}
+.firma dt{color:var(--suave)}
+.firma dd{margin:0;font-weight:700}
+.firma p{margin:0}
+.corte{display:inline-block;margin-left:7px;padding:0 7px;border:1px solid var(--acero);border-radius:3px;color:var(--acero);font-size:.86rem;line-height:1.5}
+
+/* Galería */
+.galeria{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.galeria button{padding:0;border:1px solid var(--linea);background:var(--panel);border-radius:6px;overflow:hidden;cursor:zoom-in}
+.galeria button:hover{border-color:var(--oro)}
+.galeria .losa{display:block;border-radius:0;aspect-ratio:3/4}
+.galeria .rotulo{display:block;padding:8px 6px;font-size:.98rem}
+dialog{border:1px solid var(--oro);border-radius:6px;padding:0;background:var(--panel);color:var(--texto);max-width:min(94vw,720px);max-height:94vh;overflow:hidden}
+dialog::backdrop{background:rgb(8 9 12/.86)}
+dialog .losa{border-radius:0}
+dialog .losa img{width:auto;height:auto;max-width:100%;max-height:calc(94vh - 64px);margin:auto}
+dialog .visor-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 14px}
+dialog button{border:1px solid var(--linea);background:var(--panel-2);border-radius:4px;padding:6px 14px}
+
+/* Tabla general de tipos */
+.matriz{width:auto;font-size:.95rem}
+.matriz th,.matriz td{border:1px solid var(--linea);padding:3px;text-align:center;min-width:38px}
+.matriz .tipo{min-width:0;width:100%;padding:3px 7px}
+.matriz thead .tipo{writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px;min-height:92px}
+.matriz tbody th{position:sticky;left:0;background:var(--fondo)}
+.matriz .x2{background:#24513a;font-weight:700}.matriz .x05{background:#57272f}.matriz .x0{background:#000;color:var(--suave)}
+
+footer{border-top:1px solid var(--linea);padding:22px 32px 34px;color:var(--suave);font-size:.98rem}
+footer p{margin:0 auto;max-width:90ch;text-align:center}
+
+@media (max-width:1180px){
+  .infobox{width:320px;margin-left:24px}
+  main{padding:24px 22px 50px}
+}
+@media (max-width:960px){
+  .marco{grid-template-columns:minmax(0,1fr)}
+  .abre-menu{display:block}
+  .lateral{display:none;position:fixed;inset:var(--barra) auto 0 0;z-index:25;width:min(320px,88vw);height:auto;align-self:stretch;background:var(--panel);box-shadow:0 0 0 100vmax rgb(8 9 12/.7)}
+  .lateral.abierto{display:block}
+}
+@media (max-width:760px){
+  .infobox{float:none;width:100%;max-width:440px;margin:0 auto 26px}
+  .portada{grid-template-columns:1fr;gap:20px}
+  .portada .losa{aspect-ratio:1/1}
+  .superior-int{padding:0 12px;gap:8px}
+  .superior nav a,.superior nav button{padding:9px 8px}
+  .marca{font-size:1.25rem}
+  .marca svg{display:none}
+  main{padding:20px 15px 44px}
+  .indice-cab .buscador{margin-left:0;width:100%}
+  .rejilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .tarjeta .tipo{min-width:0}
+  .galeria{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eficacia>div{grid-template-columns:1fr;gap:7px}
+  .entradas div{grid-template-columns:1fr}
+  .entradas dt{padding:7px 14px}
+  .generos{gap:10px}
+  .etapas-barra a{padding:10px 13px}
+  .stats .rango{display:none}
+  .stats .barra-celda{min-width:70px}
+  th,td{padding:8px 6px}
+}
+@media (max-width:430px){.superior .solo-ancho{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="superior">
+  <div class="superior-int">
+    <button class="abre-menu" id="abreMenu" aria-expanded="false" aria-controls="lateral">Índice</button>
+    <a class="marca" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d6ae5b" d="M9 1h6v4h4v4h4v6h-4v4h-4v4H9v-4H5v-4H1V9h4V5h4z"/><circle cx="12" cy="12" r="3.4" fill="#0f1115"/></svg><span id="marca"></span></a>
+    <nav aria-label="Principal">
+      <a href="#/pokedex" data-nav="pokedex">Pokédex</a>
+      <a href="#/tipos" data-nav="tipos">Tipos</a>
+      <button id="azar" class="solo-ancho">Al azar</button>
+    </nav>
+  </div>
+</header>
+<div class="marco">
+  <aside class="lateral" id="lateral" aria-label="Índice de Pokémon">
+    <h2>Índice de Pokémon</h2>
+    <label class="oculto-visual" for="buscaLateral">Buscar por nombre, tipo o número</label>
+    <input class="buscador" id="buscaLateral" data-buscar type="search" placeholder="Nombre, tipo o número" autocomplete="off">
+    <ul class="lista" id="lista"></ul>
+  </aside>
+  <main id="contenido" tabindex="-1"></main>
+</div>
+<div class="greca" aria-hidden="true"></div>
+<footer><p>Proyecto de fans sin ánimo de lucro. Los Pokémon de esta región son creaciones originales. Pokémon es una marca de Nintendo, Creatures Inc. y GAME FREAK inc.; esta web no está afiliada a ellas.</p></footer>
+<dialog id="visor" aria-label="Imagen ampliada"><div class="losa"><img id="visorImg" alt=""></div><div class="visor-pie"><span id="visorTexto"></span><form method="dialog"><button>Cerrar</button></form></div></dialog>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. CONFIGURACIÓN GENERAL
+   ===================================================================== */
+const CONFIG = {
+  nombreWiki: "PokeBearsDex",            // Nombre de la web: cámbialo cuando quieras
+  carpetaImagenes: "./IMAGENES/",
+  carpetaAudios: "./AUDIOS/",
+  // Se prueban en este orden. La primera es la que usan tus archivos reales.
+  extImagen: ["jpeg", "png", "jpg", "webp"],
+  extAudio: ["mp3", "wav", "ogg"],
+  espaciosBloqueados: 8,            // Casillas "Próximamente" tras el último registro
+  destacado: "mega-apukuru"         // id del Pokémon que aparece en la portada
+};
+
+/* =====================================================================
+   2. LÍNEAS EVOLUTIVAS (opcional)
+   Texto común a toda una familia. Si una especie usa una "linea" que no
+   está aquí, la web funciona igual.
+   ===================================================================== */
+const LINEAS = {
+  cuervo: {
+    nombre: "Línea de Kullkito",
+    concepto: "La línea de Kullkito es nativa de la región, no una forma regional, y está inspirada en los cuervos y en la cosmología andina de Kay Pacha, el mundo terrenal, y Uku Pacha, el inframundo. Sus miembros son orgullosos, de temperamento fuerte y fáciles de enfadar, pero profundamente leales, a su manera, hacia los entrenadores que demuestran respeto y valía.",
+    shiny: "En toda la línea, el variocolor cambia el plumaje a blanco o tonos níveos y plateados, con los detalles y la energía en rojo sangre o carmesí y los ojos de color violeta eléctrico."
+  }
+};
+
+/* =====================================================================
+   3. BASE DE DATOS DE POKÉMON
+   ---------------------------------------------------------------------
+   Para añadir un Pokémon copia esta plantilla al final de la lista.
+   Solo son obligatorios: id, dex, nombre y tipos. Si falta otro campo,
+   su sección simplemente no aparece.
+
+  {
+    id: "nuevo",                    // único, en minúsculas y sin espacios
+    dex: 4,                         // número de Pokédex
+    nombre: "Nuevo",                // debe coincidir con los archivos:
+                                    //   IMAGENES/Nuevo macho.png, Nuevo macho Shiny.png,
+                                    //   Nuevo hembra.png, Nuevo hembra Shiny.png
+                                    //   AUDIOS/Nuevo.mp3
+    generos: ["macho", "hembra"],   // [] si no tiene género: usa "Nuevo.png" y "Nuevo Shiny.png"
+    linea: "nuevo",                 // el mismo texto en toda su familia evolutiva
+    tipos: ["planta", "dragon"],    // claves de la lista TIPOS (sin tildes)
+    categoria: "...", altura: "1,0 m", peso: "10,0 kg",
+    habilidad: { nombre: "...", texto: "..." },
+    evolucionaDe: { id: "anterior", metodo: "Nivel 16", detalle: "de día" },
+    intro: "...",                   // [[id]] crea un enlace a otra ficha
+    biologia: [{ titulo: "...", parrafos: ["...", "..."] }],
+    genero: { texto: "...", macho: "...", hembra: "..." },
+    entradas: [{ version: "...", texto: "..." }],
+    stats: { ps: 50, ataque: 50, defensa: 50, atEsp: 50, defEsp: 50, velocidad: 50 },
+    rol: "...", shiny: "...",
+    firma: { nombre: "...", tipo: "planta", categoria: "Físico", potencia: 90, precision: 100, pp: 10, texto: "..." },
+    movimientos: [["Nv. 1", "Placaje", "normal", "Físico", 40, 100, 35]]
+  },
+   ===================================================================== */
+const POKEMON_DATABASE = [
+  {
+    id: "kullkito", dex: 1, nombre: "Kullkito", linea: "cuervo",
+    generos: ["macho", "hembra"],
+    tipos: ["fantasma"],
+    categoria: "Pokémon Cría Espectral", altura: "0,3 m", peso: "1,2 kg",
+    habilidad: { nombre: "Insomnio", texto: "Impide que se quede dormido." },
+    intro: "Kullkito es un Pokémon de tipo Fantasma, primera etapa de su línea evolutiva. Es una cría de cuervo espectral, pequeña, gruñona y de mirada penetrante, que evoluciona a [[qillqay]] al alcanzar el nivel 24 durante la noche.",
+    biologia: [
+      { titulo: "Hábitat y temperamento", parrafos: [
+        "Habita en zonas altas y ruinas andinas envueltas en neblina, donde su cuerpo humeante se confunde con el paisaje. Aunque es pequeño, posee un orgullo feroz y no tolera que lo traten como a una cría indefensa.",
+        "Cuando se molesta, exhala volutas de humo frío por el pico. Como se enfada con facilidad, ese vaho suele ser la primera señal de que hay un Kullkito cerca." ] },
+      { titulo: "Folclore y clanes", parrafos: [
+        "Kullkito todavía no ocupa un lugar en la jerarquía de los clanes. Esa búsqueda empieza cuando evoluciona a [[qillqay]] y culmina con el duelo que todo [[apukuru]] debe ganar para ser aceptado.",
+        "Su carácter difícil esconde una lealtad profunda: acompaña, a su manera, al entrenador que le demuestra respeto y valía." ] }
+    ],
+    genero: {
+      texto: "Machos y hembras de Kullkito tienen el mismo aspecto. El dimorfismo sexual marcado de la línea comienza al evolucionar a [[qillqay]].",
+      macho: "Cuerpo redondo cubierto de humo violáceo, sin rasgos propios del sexo.",
+      hembra: "Idéntica al macho en tamaño, color y forma."
+    },
+    entradas: [
+      { version: "Kay Pacha", texto: "Vive entre ruinas cubiertas de neblina. Si alguien lo mira con lástima por su tamaño, responde con un bufido de humo helado." },
+      { version: "Uku Pacha", texto: "Su mirada penetrante incomoda incluso a Pokémon mucho mayores. Nunca aparta los ojos primero: su orgullo se lo impide." }
+    ],
+    stats: { ps: 45, ataque: 55, defensa: 40, atEsp: 65, defEsp: 45, velocidad: 55 },
+    rol: "Es frágil, como corresponde a una primera etapa, y destaca sobre todo en el Ataque Especial.",
+    shiny: "Kullkito es la excepción de la línea: su forma variocolor es blanca y plateada, pero sus ojos son completamente negros.",
+    movimientos: [
+      ["Nv. 1", "Picotazo", "volador", "Físico", 35, 100, 35],
+      ["Nv. 1", "Impresionar", "fantasma", "Físico", 30, 100, 15],
+      ["Nv. 8", "Niebla", "hielo", "Estado", null, null, 30],
+      ["Nv. 13", "Rayo Confuso", "fantasma", "Estado", null, 100, 10],
+      ["Nv. 19", "Infortunio", "fantasma", "Especial", 65, 100, 10]
+    ]
+  },
+  {
+    id: "qillqay", dex: 2, nombre: "Qillqay", linea: "cuervo",
+    generos: ["macho", "hembra"],
+    tipos: ["fantasma", "hada"],
+    categoria: "Pokémon Runa Rebelde", altura: "0,9 m", peso: "9,5 kg",
+    habilidad: { nombre: "Tenacidad", texto: "Aumenta mucho su Ataque Especial cuando un rival le baja alguna característica." },
+    evolucionaDe: { id: "kullkito", metodo: "Nivel 24", detalle: "durante la noche" },
+    intro: "Qillqay es un Pokémon de tipo Fantasma / Hada, evolución de [[kullkito]]. Es la etapa juvenil de la línea, rebelde y egocéntrica, y evoluciona a [[apukuru]] a partir del nivel 42.",
+    biologia: [
+      { titulo: "Una etapa de individualidad", parrafos: [
+        "Al evolucionar desarrolla un fuerte sentido de individualidad y cada ejemplar elige su propio camino. Algunos prefieren la soledad para entrenar y aspirar a convertirse en futuros Líderes Ancestrales. Otros emprenden viajes para buscar pareja y formar linaje." ] },
+      { titulo: "Folclore y clanes", parrafos: [
+        "Canaliza una energía mística que mezcla el folclore oscuro con destellos feéricos. Esa energía se manifiesta en las chispas y los símbolos luminosos que flotan alrededor de sus alas.",
+        "Todavía no pertenece a ningún clan por derecho propio. Tanto quien entrena a solas como quien viaja se prepara, a su manera, para el lugar que ocupará cuando sea un [[apukuru]]." ] }
+    ],
+    genero: {
+      texto: "Qillqay es la primera etapa en la que machos y hembras se distinguen a simple vista.",
+      macho: "Plumas de la cresta más largas y afiladas hacia atrás.",
+      hembra: "Runas feéricas brillantes en el collar del pecho y plumas de la cola más curvadas."
+    },
+    entradas: [
+      { version: "Kay Pacha", texto: "Convencido de que nadie está a su altura, algunos se aíslan durante largas temporadas para entrenar y llegar a ser Líderes Ancestrales." },
+      { version: "Uku Pacha", texto: "Cuando bate las alas, su energía deja en el aire destellos feéricos. Muchos viajan muy lejos en busca de pareja con la que fundar un linaje." }
+    ],
+    stats: { ps: 62, ataque: 75, defensa: 55, atEsp: 90, defEsp: 63, velocidad: 75 },
+    rol: "Gana el tipo Hada, y con él la inmunidad a los ataques de tipo Dragón, además de una mejora notable en Ataque Especial y Velocidad.",
+    shiny: "Qillqay variocolor tiene el cuerpo blanco, las llamas y el collar en carmesí y los ojos de color violeta eléctrico.",
+    movimientos: [
+      ["Evolución", "Viento Feérico", "hada", "Especial", 40, 100, 30],
+      ["Nv. 28", "Garra Umbría", "fantasma", "Físico", 70, 100, 15],
+      ["Nv. 32", "Mal de Ojo", "normal", "Estado", null, null, 5],
+      ["Nv. 36", "Bola Sombra", "fantasma", "Especial", 80, 100, 15],
+      ["Nv. 40", "Brillo Mágico", "hada", "Especial", 80, 100, 10]
+    ]
+  },
+  {
+    id: "apukuru", dex: 3, nombre: "Apukuru", linea: "cuervo",
+    generos: ["macho", "hembra"],
+    tipos: ["fantasma", "hada"],
+    categoria: "Pokémon Oráculo", altura: "1,7 m", peso: "38,0 kg",
+    habilidad: { nombre: "Presión", texto: "Hace que el rival gaste más PP al usar sus movimientos contra él." },
+    evolucionaDe: { id: "qillqay", metodo: "Nivel 42", detalle: "en contacto con Obsidiana Espectral o tras superar un combate de extrema exigencia" },
+    intro: "Apukuru es un Pokémon de tipo Fantasma / Hada, evolución de [[qillqay]] y etapa final de la línea. Es un cuervo místico de gran porte, seis ojos y presencia imponente, capaz de megaevolucionar a [[mega-apukuru]] mediante la megapiedra Apukurita o resonando con su cristal interno.",
+    biologia: [
+      { titulo: "El duelo del clan", parrafos: [
+        "Para ser aceptado dentro de la jerarquía de un clan, todo Apukuru debe retar y vencer en duelo al guerrero o guerrera más fuerte del grupo. Nadie hereda su posición: se gana en combate." ] },
+      { titulo: "Obsidiana Espectral", parrafos: [
+        "Sus lágrimas o garras mudadas cristalizan en Obsidiana Espectral, un mineral sagrado utilizado por los chamanes andinos. El contacto con este mineral es también una de las formas en que [[qillqay]] alcanza su última etapa." ] },
+      { titulo: "Entre dos mundos", parrafos: [
+        "Tiene la capacidad de rasgar el espacio para abrir grietas entre el mundo terrenal, Kay Pacha, y el inframundo, Uku Pacha. De esas grietas extrae la energía ancestral de su movimiento característico, Fisura del Oráculo." ] }
+    ],
+    genero: {
+      texto: "Las diferencias se concentran en el pecho y la cola.",
+      macho: "Collar de plumas en el pecho muy erizado y puntiagudo, con aspecto guerrero.",
+      hembra: "Plumaje pectoral más liso y plumas ceremoniales más largas y estilizadas en la cola."
+    },
+    entradas: [
+      { version: "Kay Pacha", texto: "Para entrar en un clan debe derrotar en duelo a su miembro más fuerte. Sus garras mudadas se convierten en un cristal sagrado para los chamanes." },
+      { version: "Uku Pacha", texto: "Rasga el espacio con sus alas y abre grietas hacia el inframundo. Se dice que sus seis ojos vigilan los dos mundos al mismo tiempo." }
+    ],
+    stats: { ps: 80, ataque: 95, defensa: 75, atEsp: 115, defEsp: 80, velocidad: 90 },
+    rol: "Es un atacante especial rápido, con un Ataque suficiente para combinar ambas categorías.",
+    shiny: "Apukuru variocolor tiene el plumaje níveo, las alas y el collar en rojo sangre y los seis ojos de color violeta eléctrico.",
+    firma: { nombre: "Fisura del Oráculo", tipo: "fantasma", categoria: "Especial", potencia: 100, precision: 95, pp: 10,
+      texto: "Canaliza energía ancestral desde una grieta dimensional para golpear al rival." },
+    movimientos: [
+      ["Evolución", "Fisura del Oráculo", "fantasma", "Especial", 100, 95, 10],
+      ["Nv. 46", "Golpe Bajo", "siniestro", "Físico", 70, 100, 5],
+      ["Nv. 51", "Tajo Umbrío", "siniestro", "Físico", 70, 100, 15, true],
+      ["Nv. 57", "Fuerza Lunar", "hada", "Especial", 95, 100, 15],
+      ["Nv. 63", "Danza Espada", "normal", "Estado", null, null, 20]
+    ]
+  },
+  {
+    id: "mega-apukuru", dex: 3, nombre: "Mega-Apukuru", linea: "cuervo", mega: true,
+    generos: ["macho", "hembra"],
+    tipos: ["acero", "hada"],
+    categoria: "Pokémon Oráculo", altura: "2,1 m", peso: "142,0 kg",
+    habilidad: { nombre: "Cortante", texto: "Potencia los ataques basados en cortes y cuchillas." },
+    evolucionaDe: { id: "apukuru", metodo: "Apukurita", detalle: "o resonando con su cristal interno" },
+    intro: "Mega-Apukuru es la megaevolución de [[apukuru]], de tipo Acero / Hada. Pierde el tipo Fantasma al recubrirse de una armadura ancestral metálica, conserva los seis ojos y se alcanza mediante la megapiedra Apukurita o resonando con su cristal interno.",
+    biologia: [
+      { titulo: "Protector Supremo del Clan", parrafos: [
+        "En lugar de actuar como un simple combatiente de primera línea, asume el rol sagrado de Protector Supremo del Clan y defiende el territorio ancestral con un poder colosal. Puede ser tanto macho como hembra." ] },
+      { titulo: "Guardián Dimensional", parrafos: [
+        "Donde [[apukuru]] abre grietas, Mega-Apukuru las cierra. Como Guardián Dimensional, sella las fisuras descontroladas entre planos para mantener separados Kay Pacha y Uku Pacha.",
+        "Las plumas de sus alas se han convertido en cuchillas de metal con el filo iluminado, y de sus seis ojos brotan llamas." ] }
+    ],
+    genero: {
+      texto: "La armadura cubre los rasgos de la etapa anterior, así que la diferencia más clara está en la cresta.",
+      macho: "Cresta metálica central más alta y prominente.",
+      hembra: "Cresta más corta y compacta."
+    },
+    entradas: [
+      { version: "Kay Pacha", texto: "Una armadura ancestral recubre su cuerpo. Los clanes lo reconocen como su Protector Supremo y le confían la defensa del territorio." },
+      { version: "Uku Pacha", texto: "Patrulla la frontera entre los planos y sella cada fisura fuera de control. Sus alas cortan incluso el espacio." }
+    ],
+    stats: { ps: 80, ataque: 165, defensa: 110, atEsp: 90, defEsp: 90, velocidad: 100 },
+    rol: "Es un atacante físico devastador. Su habilidad Cortante potencia los ataques de corte y cuchilla, incluido Tajo Dimensional, y su tipo Acero / Hada le da inmunidad a Dragón y Veneno.",
+    shiny: "Las llamas oculares de Mega-Apukuru variocolor invierten su degradado: pasan de violeta eléctrico en la base a rojo carmesí en las puntas. La armadura es plateada, con los filos en carmesí.",
+    firma: { nombre: "Tajo Dimensional", tipo: "acero", categoria: "Físico", potencia: 95, precision: 100, pp: 10, corte: true,
+      texto: "Un corte devastador que desgarra el espacio. Recibe la bonificación de la habilidad Cortante." },
+    movimientos: [
+      ["Mega", "Tajo Dimensional", "acero", "Físico", 95, 100, 10, true],
+      ["Heredado", "Carantoña", "hada", "Físico", 90, 90, 10],
+      ["Heredado", "Tajo Umbrío", "siniestro", "Físico", 70, 100, 15, true],
+      ["Heredado", "Garra Umbría", "fantasma", "Físico", 70, 100, 15],
+      ["Heredado", "Golpe Bajo", "siniestro", "Físico", 70, 100, 5],
+      ["Heredado", "Danza Espada", "normal", "Estado", null, null, 20]
+    ]
+  }
+  // ← Añade aquí tus próximos Pokémon (recuerda la coma tras la llave anterior)
+];
+
+/* =====================================================================
+   4. TIPOS: color y eficacia ofensiva (x2, x0,5 y x0)
+   ===================================================================== */
+const TIPOS = {
+  normal:   { n:"Normal",    c:"#6b6b5b", x2:"", x05:"roca acero", x0:"fantasma" },
+  fuego:    { n:"Fuego",     c:"#b84a16", x2:"planta hielo bicho acero", x05:"fuego agua roca dragon", x0:"" },
+  agua:     { n:"Agua",      c:"#2c66b8", x2:"fuego tierra roca", x05:"agua planta dragon", x0:"" },
+  electrico:{ n:"Eléctrico", c:"#866600", x2:"agua volador", x05:"electrico planta dragon", x0:"tierra" },
+  planta:   { n:"Planta",    c:"#38752b", x2:"agua tierra roca", x05:"fuego planta veneno volador bicho dragon acero", x0:"" },
+  hielo:    { n:"Hielo",     c:"#26757d", x2:"planta tierra volador dragon", x05:"fuego agua hielo acero", x0:"" },
+  lucha:    { n:"Lucha",     c:"#a32b27", x2:"normal hielo roca siniestro acero", x05:"veneno volador psiquico bicho hada", x0:"fantasma" },
+  veneno:   { n:"Veneno",    c:"#8b3a8e", x2:"planta hada", x05:"veneno tierra roca fantasma", x0:"acero" },
+  tierra:   { n:"Tierra",    c:"#855f24", x2:"fuego electrico veneno roca acero", x05:"planta bicho", x0:"volador" },
+  volador:  { n:"Volador",   c:"#566aad", x2:"planta lucha bicho", x05:"electrico roca acero", x0:"" },
+  psiquico: { n:"Psíquico",  c:"#bf325d", x2:"lucha veneno", x05:"psiquico acero", x0:"siniestro" },
+  bicho:    { n:"Bicho",     c:"#5f6e11", x2:"planta psiquico siniestro", x05:"fuego lucha veneno volador fantasma acero hada", x0:"" },
+  roca:     { n:"Roca",      c:"#75652b", x2:"fuego hielo volador bicho", x05:"lucha tierra acero", x0:"" },
+  fantasma: { n:"Fantasma",  c:"#6b4a94", x2:"psiquico fantasma", x05:"siniestro", x0:"normal" },
+  dragon:   { n:"Dragón",    c:"#5436c9", x2:"dragon", x05:"acero", x0:"hada" },
+  siniestro:{ n:"Siniestro", c:"#57463a", x2:"psiquico fantasma", x05:"lucha siniestro hada", x0:"" },
+  acero:    { n:"Acero",     c:"#4a6d80", x2:"hielo roca hada", x05:"fuego agua electrico acero", x0:"" },
+  hada:     { n:"Hada",      c:"#b03e78", x2:"lucha dragon siniestro", x05:"fuego veneno acero", x0:"" }
+};
+for (const t of Object.values(TIPOS)) for (const k of ["x2","x05","x0"]) t[k] = t[k].split(" ").filter(Boolean);
+
+const STATS = [["ps","PS"],["ataque","Ataque"],["defensa","Defensa"],["atEsp","At. Esp."],["defEsp","Def. Esp."],["velocidad","Velocidad"]];
+
+/* =====================================================================
+   5. UTILIDADES
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const porId = id => POKEMON_DATABASE.find(p => p.id === id);
+const num = p => "N.º " + String(p.dex).padStart(3, "0");
+const limpio = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const attr = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const enlaces = t => t.replace(/\[\[([^\]]+)\]\]/g, (m, id) => porId(id) ? `<a href="#/pokemon/${id}">${porId(id).nombre}</a>` : id);
+const enlacesPlano = t => t.replace(/\[\[([^\]]+)\]\]/g, (m, id) => porId(id) ? porId(id).nombre : id);
+const chip = t => `<a class="tipo" style="--t:${TIPOS[t].c}" href="#/tipo/${t}">${TIPOS[t].n}</a>`;
+const chipFijo = t => `<span class="tipo" style="--t:${TIPOS[t].c}">${TIPOS[t].n}</span>`;
+const generosDe = p => p.generos || ["macho", "hembra"];
+const mult = v => ({ 0.5: "½", 0.25: "¼" }[v] || String(v));
+
+function multiplicador(ataque, defensas) {
+  const t = TIPOS[ataque];
+  return defensas.reduce((m, d) => m * (t.x2.includes(d) ? 2 : t.x05.includes(d) ? .5 : t.x0.includes(d) ? 0 : 1), 1);
+}
+function familia(p) {
+  if (!p.linea) return [p];
+  return POKEMON_DATABASE.filter(q => q.linea === p.linea).sort((a, b) => profundidad(a) - profundidad(b));
+}
+function profundidad(p, vistos = 0) {
+  const previo = p.evolucionaDe && porId(p.evolucionaDe.id);
+  return previo && vistos < 9 ? 1 + profundidad(previo, vistos + 1) : 0;
+}
+
+/* ---------- Imágenes con extensión alternativa ---------- */
+let extBuena = CONFIG.extImagen[0];
+const archivo = (p, genero, shiny) => p.nombre + (genero ? " " + genero : "") + (shiny ? " Shiny" : "");
+const rutaImg = (base, ext) => CONFIG.carpetaImagenes + encodeURIComponent(base) + "." + ext;
+const SIN_IMAGEN = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><path fill="#a9a5b5" d="M125 110h50v35h35v35h35v50h-35v35h-35v35h-50v-35H90v-35H55v-50h35v-35h35z"/><text x="150" y="345" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#4a4654">Imagen no disponible</text></svg>');
+const img = (p, g, s, alt, extra = 'loading="lazy"') => {
+  const base = archivo(p, g, s);
+  return `<img src="${rutaImg(base, extBuena)}" data-base="${attr(base)}" alt="${attr(alt)}" decoding="async" ${extra}>`;
+};
+function ponerImagen(el, base) {
+  el.dataset.base = base; delete el.dataset.probadas;
+  el.src = rutaImg(base, extBuena);
+}
+// Si una imagen falla, prueba el resto de extensiones con el mismo nombre
+document.addEventListener("error", e => {
+  const el = e.target;
+  if (!(el instanceof HTMLImageElement) || !el.dataset.base) return;
+  const actual = el.src.split(".").pop();
+  const probadas = new Set((el.dataset.probadas || "").split(" ").filter(Boolean)).add(actual);
+  el.dataset.probadas = [...probadas].join(" ");
+  const siguiente = CONFIG.extImagen.find(x => !probadas.has(x));
+  if (siguiente) el.src = rutaImg(el.dataset.base, siguiente);
+  else { delete el.dataset.base; el.src = SIN_IMAGEN; }
+}, true);
+document.addEventListener("load", e => {
+  const el = e.target;
+  if (!(el instanceof HTMLImageElement)) return;
+  el.classList.remove("cargando");
+  if (el.dataset.base) extBuena = el.src.split(".").pop();
+}, true);
+
+/* =====================================================================
+   6. ESTADO, ÍNDICE Y BUSCADOR
+   ===================================================================== */
+const estado = { consulta: "", tipo: null, actual: null, genero: "macho", shiny: false };
+const main = $("#contenido");
+
+function filtrar(conTipo) {
+  const palabras = limpio(estado.consulta).split(/[\s/]+/).filter(Boolean);
+  return POKEMON_DATABASE.filter(p => {
+    if (conTipo && estado.tipo && !p.tipos.includes(estado.tipo)) return false;
+    const texto = limpio([p.nombre, String(p.dex).padStart(3, "0"), p.categoria || "", p.mega ? "mega" : "", ...p.tipos.map(t => TIPOS[t].n)].join(" "));
+    return palabras.every(w => texto.includes(w));
+  }).sort((a, b) => a.dex - b.dex);
+}
+const numerosBloqueados = n => {
+  const ultimo = Math.max(0, ...POKEMON_DATABASE.map(p => p.dex));
+  return Array.from({ length: n }, (_, i) => num({ dex: ultimo + 1 + i }));
+};
+const primerGenero = p => generosDe(p)[0];
+
+function pintarLista() {
+  const r = filtrar(false);
+  $("#lista").innerHTML = r.map(p => `<li><a href="#/pokemon/${p.id}" ${estado.actual === p.id ? 'aria-current="page"' : ""}>
+    <span class="mini">${img(p, primerGenero(p), false, "")}</span>
+    <span>${p.nombre}<span class="puntos">${p.tipos.map(t => TIPOS[t].n).join(" / ")}</span></span>
+    <span class="num">${String(p.dex).padStart(3, "0")}</span></a></li>`).join("")
+    + (estado.consulta
+      ? (r.length ? "" : `<li class="puntos">Ningún Pokémon coincide con la búsqueda.</li>`)
+      : numerosBloqueados(Math.min(4, CONFIG.espaciosBloqueados)).map(n => `<li class="bloq"><span class="mini"></span><span>Próximamente</span><span class="num">${n.slice(4)}</span></li>`).join(""));
+}
+function pintarRejilla() {
+  const caja = $("#rejilla"); if (!caja) return;
+  const r = filtrar(true), filtrando = estado.consulta || estado.tipo;
+  $("#cuenta").textContent = r.length + (r.length === 1 ? " ficha" : " fichas");
+  caja.innerHTML = r.map(p => `<a class="tarjeta" href="#/pokemon/${p.id}">
+      <div class="losa">${img(p, primerGenero(p), false, "")}</div>
+      <div class="pie"><span class="num">${num(p)}${p.mega ? ", megaevolución" : ""}</span><h3>${p.nombre}</h3><div class="tipos">${p.tipos.map(chipFijo).join("")}</div></div></a>`).join("")
+    + (filtrando
+      ? (r.length ? "" : `<div class="vacio">Ningún Pokémon coincide con la búsqueda. Prueba con otro nombre o <a href="#/pokedex" data-limpiar>muestra todos</a>.</div>`)
+      : numerosBloqueados(CONFIG.espaciosBloqueados).map(n => `<div class="tarjeta bloq"><div class="hueco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1h6v4h4v4h4v6h-4v4h-4v4H9v-4H5v-4H1V9h4V5h4z"/></svg></div><div class="pie"><span class="num">${n}, próximamente</span><h3>Registro bloqueado</h3></div></div>`).join(""));
+}
+document.addEventListener("input", e => {
+  if (!e.target.matches("[data-buscar]")) return;
+  estado.consulta = e.target.value;
+  $$("[data-buscar]").forEach(i => { if (i !== e.target) i.value = estado.consulta; });
+  pintarLista(); pintarRejilla();
+});
+
+/* =====================================================================
+   7. VISTAS
+   ===================================================================== */
+function vistaPortada() {
+  const d = porId(CONFIG.destacado) || POKEMON_DATABASE[0], linea = LINEAS[d.linea];
+  const presentes = Object.keys(TIPOS).filter(t => POKEMON_DATABASE.some(p => p.tipos.includes(t)));
+  if (estado.tipo && !presentes.includes(estado.tipo)) presentes.push(estado.tipo);
+  document.title = CONFIG.nombreWiki + ", la enciclopedia de la Pokédex regional";
+  main.innerHTML = `
+  <div class="portada">
+    <div>
+      <h1>Los cuervos que vigilan dos mundos</h1>
+      <p class="lema">${linea ? linea.concepto : enlacesPlano(d.intro || "")}</p>
+      <div class="etapas">${familia(d).map(p => `<a class="boton" href="#/pokemon/${p.id}">${p.nombre}</a>`).join("")}</div>
+    </div>
+    <a class="losa" href="#/pokemon/${d.id}">${img(d, primerGenero(d), false, d.nombre, "")}</a>
+  </div>
+  <div class="greca" aria-hidden="true"></div>
+  <div class="indice-cab" id="indice">
+    <h2>Pokédex regional</h2><p id="cuenta" aria-live="polite"></p>
+    <label class="oculto-visual" for="buscaIndice">Buscar por nombre, tipo o número</label>
+    <input class="buscador" id="buscaIndice" data-buscar type="search" placeholder="Nombre, tipo o número" autocomplete="off" value="${attr(estado.consulta)}">
+  </div>
+  <div class="filtros" role="group" aria-label="Filtrar por tipo">
+    <a class="tipo" style="--t:#3d424f" href="#/pokedex" ${estado.tipo ? "" : 'aria-current="true"'}>Todos</a>
+    ${presentes.map(t => chip(t).replace("<a ", `<a ${estado.tipo === t ? 'aria-current="true"' : ""} `)).join("")}
+  </div>
+  <div class="rejilla" id="rejilla"></div>`;
+  pintarRejilla();
+}
+
+function vistaTipos() {
+  const ks = Object.keys(TIPOS);
+  document.title = "Tabla de tipos | " + CONFIG.nombreWiki;
+  main.innerHTML = `<div class="art-titulo"><h1>Tabla de tipos</h1></div>
+  <p>Cada fila es el tipo del ataque y cada columna, el tipo del Pokémon que lo recibe. Las casillas vacías indican daño normal.</p>
+  <div class="tabla-caja" tabindex="0" role="region" aria-label="Tabla de tipos"><table class="matriz"><thead><tr><th scope="col">Ataque</th>${ks.map(t => `<th scope="col">${chipFijo(t)}</th>`).join("")}</tr></thead>
+  <tbody>${ks.map(a => `<tr><th scope="row">${chipFijo(a)}</th>${ks.map(d => { const m = multiplicador(a, [d]); return m === 1 ? "<td></td>" : `<td class="${m === 2 ? "x2" : m ? "x05" : "x0"}">${mult(m)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function vistaNoEncontrada() {
+  document.title = "Página no encontrada | " + CONFIG.nombreWiki;
+  main.innerHTML = `<div class="art-titulo"><h1>Esta ficha no existe</h1></div><p>Puede que el Pokémon aún no esté registrado. <a href="#/pokedex">Vuelve a la Pokédex</a> para ver los disponibles.</p>`;
+}
+
+/* ---------- Secciones del artículo: [id, título, contenido] ---------- */
+const parrafos = a => a.map(t => `<p>${enlaces(t)}</p>`).join("");
+
+function secciones(p) {
+  const fam = familia(p), linea = LINEAS[p.linea], s = [];
+  if (p.intro) s.push(["introduccion", "Introducción", `<p class="lema">${enlaces(p.intro)}</p>${linea ? `<p>${linea.concepto}</p>` : ""}`]);
+  if (p.biologia) s.push(["biologia", "Biología y comportamiento", p.biologia.map(b => `<h3>${b.titulo}</h3>${parrafos(b.parrafos)}`).join("")]);
+  if (p.genero) s.push(["genero", "Diferencias de género", `<p>${enlaces(p.genero.texto)}</p>
+    <div class="generos">${generosDe(p).map(g => `<figure><div class="losa">${img(p, g, false, `${p.nombre} ${g}`)}</div><figcaption><b class="${g[0]}">${g === "macho" ? "♂ Macho" : "♀ Hembra"}</b>${p.genero[g] || ""}</figcaption></figure>`).join("")}</div>`]);
+  if (fam.length > 1) s.push(["evolucion", "Línea evolutiva", evolucion(p, fam)]);
+  if (p.entradas) s.push(["entradas", "Entradas de Pokédex", `<dl class="entradas">${p.entradas.map(e => `<div><dt>${e.version}</dt><dd>${e.texto}</dd></div>`).join("")}</dl>`]);
+  s.push(["eficacia", "Eficacia de tipos", eficacia(p)]);
+  if (p.stats) s.push(["estadisticas", "Estadísticas base", estadisticas(p)]);
+  if (p.firma || p.movimientos) s.push(["movimientos", "Movimientos característicos", movimientos(p)]);
+  s.push(["galeria", "Galería", galeria(p, fam, linea)]);
+  return s;
+}
+
+function evolucion(p, fam) {
+  const cols = [];
+  fam.forEach(q => (cols[profundidad(q)] ||= []).push(q));
+  return `<div class="evo-caja"><div class="evo">${cols.filter(Boolean).map(col => `<div class="evo-col">${col.map(q => `<div class="evo-paso">
+    ${q.evolucionaDe ? `<div class="requisito"><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8h22M16 2l7 6-7 6"/></svg><b>${q.evolucionaDe.metodo}</b>${q.evolucionaDe.detalle || ""}</div>` : ""}
+    <a class="evo-tarjeta" href="#/pokemon/${q.id}" ${q.id === p.id ? 'aria-current="page"' : ""}><div class="losa">${img(q, primerGenero(q), false, "")}</div><div class="pie"><strong>${q.nombre}</strong><div class="tipos">${q.tipos.map(chipFijo).join("")}</div></div></a></div>`).join("")}</div>`).join("")}</div></div>`;
+}
+
+function eficacia(p) {
+  const grupos = {};
+  Object.keys(TIPOS).forEach(t => (grupos[multiplicador(t, p.tipos)] ||= []).push(t));
+  const info = [[4, "Muy débil", "#ff7d6b"], [2, "Débil", "#f59a76"], [1, "Daño normal", "#e8e5de"], [.5, "Resistente", "#86cf9a"], [.25, "Muy resistente", "#6fdcb4"], [0, "Inmune", "#a3b8c6"]];
+  return `<p>Daño que recibe ${p.nombre} según el tipo del ataque, sin contar habilidades ni objetos.</p><div class="eficacia">${info.filter(([m]) => grupos[m]).map(([m, n, c]) =>
+    `<div><span><b class="mult" style="--c:${c}">×${mult(m)}</b> ${n}</span><div class="tipos">${grupos[m].map(chip).join("")}</div></div>`).join("")}</div>`;
+}
+
+function estadisticas(p) {
+  const base = p.mega && p.evolucionaDe && porId(p.evolucionaDe.id), suma = o => STATS.reduce((t, [k]) => t + o[k], 0);
+  const color = v => v < 60 ? "#d9705f" : v < 80 ? "#d99a4e" : v < 100 ? "#cdbb58" : v < 130 ? "#74b884" : "#8f8bf0";
+  const dif = d => `<td class="n ${d > 0 ? "sube" : d < 0 ? "baja" : ""}">${d > 0 ? "+" + d : d < 0 ? "−" + -d : "="}</td>`;
+  const rango = (k, v) => k === "ps" ? [2 * v + 110, 2 * v + 204] : [Math.floor((2 * v + 5) * .9), Math.floor((2 * v + 99) * 1.1)];
+  const hay = base && base.stats;
+  return `${p.rol ? `<p>${enlaces(p.rol)}</p>` : ""}<div class="tabla-caja"><table class="stats espera">
+  <thead><tr><th scope="col">Estadística</th><th scope="col" class="n">Base</th>${hay ? `<th scope="col" class="n">Cambio</th>` : ""}<th scope="col"><span class="oculto-visual">Barra</span></th><th scope="col" class="n rango">Rango a nivel 100</th></tr></thead>
+  <tbody>${STATS.map(([k, n]) => { const v = p.stats[k], [a, b] = rango(k, v); return `<tr><th scope="row">${n}</th><td class="n"><b>${v}</b></td>${hay ? dif(v - base.stats[k]) : ""}<td class="barra-celda"><div class="barra"><i style="--w:${Math.min(100, v / 1.8)}%;--c:${color(v)}"></i></div></td><td class="n rango">${a} a ${b}</td></tr>`; }).join("")}</tbody>
+  <tfoot><tr><th scope="row">Total</th><td class="n">${suma(p.stats)}</td>${hay ? dif(suma(p.stats) - suma(base.stats)) : ""}<td></td><td class="rango"></td></tr></tfoot></table></div>`;
+}
+
+function movimientos(p) {
+  const f = p.firma, v = x => x ?? "—";
+  return (f ? `<div class="firma"><div class="firma-cab"><h3>${f.nombre}</h3>${chip(f.tipo)}${f.corte ? '<span class="corte">Corte</span>' : ""}</div><p>${f.texto}</p>
+    <dl><div><dt>Categoría</dt><dd>${f.categoria}</dd></div><div><dt>Potencia</dt><dd>${v(f.potencia)}</dd></div><div><dt>Precisión</dt><dd>${v(f.precision)}</dd></div><div><dt>PP</dt><dd>${v(f.pp)}</dd></div></dl></div>` : "")
+  + (p.movimientos ? `<div class="tabla-caja" tabindex="0" role="region" aria-label="Movimientos de ${attr(p.nombre)}"><table><thead><tr><th scope="col">Se aprende</th><th scope="col">Movimiento</th><th scope="col">Tipo</th><th scope="col">Categoría</th><th scope="col" class="n">Potencia</th><th scope="col" class="n">Precisión</th><th scope="col" class="n">PP</th></tr></thead>
+    <tbody>${p.movimientos.map(([nv, n, t, c, po, pr, pp, corte]) => `<tr><td>${nv}</td><td><b>${n}</b>${corte ? '<span class="corte">Corte</span>' : ""}</td><td>${chip(t)}</td><td>${c}</td><td class="n">${v(po)}</td><td class="n">${v(pr)}</td><td class="n">${v(pp)}</td></tr>`).join("")}</tbody></table></div>` : "");
+}
+
+const rotulo = (g, s) => [g === "macho" ? "♂ Macho" : g === "hembra" ? "♀ Hembra" : "", s ? "Shiny ✨" : g ? "" : "Normal"].filter(Boolean).join(", ");
+function galeria(p, fam, linea) {
+  const vars = q => (generosDe(q).length ? generosDe(q) : [""]).flatMap(g => [[g, false], [g, true]]);
+  return `${linea && linea.shiny ? `<p>${linea.shiny}</p>` : ""}${p.shiny ? `<p>${p.shiny}</p>` : ""}` + fam.map(q => `<h3>${q.nombre}</h3><div class="galeria">${vars(q).map(([g, s]) =>
+    `<button data-ampliar="${attr(archivo(q, g, s))}" data-texto="${attr(q.nombre + ", " + rotulo(g, s))}"><span class="losa">${img(q, g, s, `${q.nombre} ${g}${s ? " variocolor" : ""}`)}</span><span class="rotulo">${rotulo(g, s)}</span></button>`).join("")}</div>`).join("");
+}
+
+function infobox(p, fam) {
+  const gs = generosDe(p), hijos = POKEMON_DATABASE.filter(q => q.evolucionaDe && q.evolucionaDe.id === p.id);
+  const enl = q => `<a href="#/pokemon/${q.id}">${q.nombre}</a>`;
+  const previo = p.evolucionaDe && porId(p.evolucionaDe.id);
+  const filas = [
+    ["Categoría", p.categoria], [p.tipos.length > 1 ? "Tipos" : "Tipo", `<div class="tipos">${p.tipos.map(chip).join("")}</div>`],
+    ["Habilidad", p.habilidad && `<b>${p.habilidad.nombre}</b><br>${p.habilidad.texto}`],
+    ["Altura", p.altura], ["Peso", p.peso],
+    [p.mega ? "Forma base" : "Evoluciona de", previo && enl(previo)],
+    ["Evoluciona a", hijos.filter(q => !q.mega).map(enl).join(", ")],
+    ["Megaevolución", hijos.filter(q => q.mega).map(enl).join(", ")],
+    ["Movimiento característico", p.firma && p.firma.nombre]
+  ].filter(f => f[1]);
+  return `<aside class="infobox ${estado.shiny ? "shiny" : ""}" id="infobox" aria-label="Ficha de ${attr(p.nombre)}">
+    ${fam.length > 1 ? `<nav class="ib-tabs" aria-label="Etapas en la ficha">${pestanas(p, fam)}</nav>` : ""}
+    <div class="ib-cab"><strong>${p.nombre}</strong><span>${num(p)}</span></div>
+    <button class="losa ib-arte" id="arte" aria-label="Ampliar imagen">${img(p, estado.genero, estado.shiny, "", 'id="arteImg" class="cargando"')}</button>
+    <p class="ib-leyenda" id="leyenda" aria-live="polite"></p>
+    <div class="conmutadores">
+      <div class="conmutador" role="group" aria-label="Color"><button data-shiny="0">Normal</button><button data-shiny="1">Shiny ✨</button></div>
+      ${gs.length > 1 ? `<div class="conmutador" role="group" aria-label="Género"><button data-genero="macho">♂ Macho</button><button data-genero="hembra">♀ Hembra</button></div>` : ""}
+    </div>
+    <div class="grito" id="grito"><button id="botonGrito" aria-label="Reproducir el grito de ${attr(p.nombre)}"><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2l13 8-13 8z"/></svg><svg class="pausa" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button><div class="onda" id="onda" aria-hidden="true"></div><span class="tiempo" id="tiempo">Grito</span></div>
+    <dl class="ficha">${filas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+  </aside>`;
+}
+const pestanas = (p, fam) => fam.map(q => `<a href="#/pokemon/${q.id}" ${q.id === p.id ? 'aria-current="page"' : ""}>${q.nombre}</a>`).join("");
+
+function vistaPokemon(p) {
+  const fam = familia(p), gs = generosDe(p);
+  if (!gs.includes(estado.genero)) estado.genero = gs[0] || "";
+  const secs = secciones(p);
+  document.title = `${p.nombre} | ${CONFIG.nombreWiki}`;
+  main.innerHTML = `<article class="articulo">
+    <div class="migas"><a href="#/pokedex">Pokédex regional</a> › ${LINEAS[p.linea] ? LINEAS[p.linea].nombre + " › " : ""}${p.nombre}</div>
+    <div class="art-titulo"><h1>${p.nombre}</h1><span>${num(p)}${p.categoria ? ", " + p.categoria : ""}</span></div>
+    ${fam.length > 1 ? `<nav class="etapas-barra" aria-label="Etapas de la línea evolutiva">${pestanas(p, fam)}</nav>` : ""}
+    ${infobox(p, fam)}
+    ${secs.map(([id, t, h], i) => `<section id="${id}"><h2>${t}</h2>${h}</section>${i === 0 ? `<nav class="contenido" aria-label="Contenido"><h2>Contenido</h2><ol>${secs.map(([a, b]) => `<li><a href="#/pokemon/${p.id}/${a}">${b}</a></li>`).join("")}</ol></nav>` : ""}`).join("")}
+  </article>`;
+  actualizarArte(p, true);
+  prepararGrito(p);
+  // Precarga las variantes para que el cambio sea instantáneo
+  setTimeout(() => { if (estado.actual === p.id) gs.forEach(g => [false, true].forEach(s => { new Image().src = rutaImg(archivo(p, g, s), extBuena); })); }, 900);
+  const tabla = $(".stats");
+  if (tabla) {
+    const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tabla.classList.remove("espera"); ob.disconnect(); } }, { threshold: .25 });
+    ob.observe(tabla);
+  }
+}
+
+function actualizarArte(p, inicial) {
+  const el = $("#arteImg"), base = archivo(p, estado.genero, estado.shiny);
+  if (!inicial && el.dataset.base !== base) { el.classList.add("cargando"); ponerImagen(el, base); }
+  el.alt = `${p.nombre} ${estado.genero}${estado.shiny ? " variocolor" : ""}`;
+  $("#leyenda").textContent = `${p.nombre}${estado.genero ? " " + estado.genero : ""}, ${estado.shiny ? "variocolor" : "color normal"}`;
+  $("#infobox").classList.toggle("shiny", estado.shiny);
+  $$("[data-shiny]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.shiny === "1") === estado.shiny));
+  $$("[data-genero]").forEach(b => b.setAttribute("aria-pressed", b.dataset.genero === estado.genero));
+}
+
+/* =====================================================================
+   8. REPRODUCTOR DE GRITOS
+   ===================================================================== */
+let audio = null;
+const BARRAS = 34;
+function pararGrito() { if (audio) { audio.pause(); audio = null; } }
+function prepararGrito(p) {
+  pararGrito();
+  const a = audio = document.createElement("audio"), caja = $("#grito"), tiempo = $("#tiempo"), onda = $("#onda");
+  const rutas = CONFIG.extAudio.map(x => CONFIG.carpetaAudios + encodeURIComponent(p.nombre) + "." + x);
+  a.preload = "metadata";
+  rutas.forEach((r, i) => {
+    const f = document.createElement("source"); f.src = r;
+    if (i === rutas.length - 1) f.addEventListener("error", () => { if (audio === a) { caja.classList.add("error"); tiempo.textContent = "Audio no disponible"; $("#botonGrito").disabled = true; } });
+    a.append(f);
+  });
+  // Onda decorativa a partir del nombre; si se puede leer el archivo, se dibuja la real
+  let semilla = [...p.nombre].reduce((s, c) => s * 31 + c.charCodeAt(0) >>> 0, 7);
+  const alturas = Array.from({ length: BARRAS }, (_, i) => { semilla = (semilla * 1103515245 + 12345) >>> 0; return (.25 + .75 * (semilla >>> 16 & 255) / 255) * Math.sin(Math.PI * (i + 1.5) / (BARRAS + 2)); });
+  const dibujar = hs => { onda.innerHTML = hs.map((h, i) => `<i style="--h:${h.toFixed(2)};--n:${i}"></i>`).join(""); };
+  dibujar(alturas);
+  if (location.protocol.startsWith("http")) ondaReal(rutas).then(hs => { if (hs && audio === a) dibujar(hs); });
+
+  const seg = s => s.toFixed(1).replace(".", ",") + " s";
+  const progreso = () => {
+    if (audio !== a) return;
+    const f = a.duration ? a.currentTime / a.duration : 0;
+    [...onda.children].forEach((b, i) => b.classList.toggle("pasada", f > 0 && i / BARRAS <= f));
+    if (!a.paused) requestAnimationFrame(progreso);
+  };
+  a.addEventListener("loadedmetadata", () => { if (audio === a && isFinite(a.duration)) tiempo.textContent = seg(a.duration); });
+  a.addEventListener("play", () => { caja.classList.add("sonando"); $("#botonGrito").setAttribute("aria-label", "Pausar el grito"); progreso(); });
+  a.addEventListener("pause", () => { if (audio !== a) return; caja.classList.remove("sonando"); $("#botonGrito").setAttribute("aria-label", "Reproducir el grito de " + p.nombre); });
+  a.addEventListener("ended", () => { a.currentTime = 0; progreso(); });
+}
+async function ondaReal(rutas) {
+  try {
+    let r; for (const u of rutas) { r = await fetch(u); if (r.ok) break; }
+    if (!r.ok) return null;
+    const datos = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await r.arrayBuffer())).getChannelData(0);
+    const paso = Math.floor(datos.length / BARRAS), picos = [];
+    for (let i = 0; i < BARRAS; i++) { let s = 0; for (let j = i * paso; j < (i + 1) * paso; j += 4) s += datos[j] ** 2; picos.push(Math.sqrt(s / (paso / 4))); }
+    const max = Math.max(...picos) || 1;
+    return picos.map(x => Math.max(.07, x / max));
+  } catch { return null; }
+}
+
+/* =====================================================================
+   9. NAVEGACIÓN Y EVENTOS
+   ===================================================================== */
+const irASeccion = id => { const s = document.getElementById(id); if (s) s.scrollIntoView(); };
+const subir = y => window.scrollTo({ top: y || 0, behavior: "instant" });
+
+function seccionVisible() {
+  let r = null;
+  $$(".articulo section").forEach(s => { if (s.getBoundingClientRect().top < 180) r = s.id; });
+  return r;
+}
+function navegar(primera) {
+  const [ruta = "", id, sec] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  const antes = porId(estado.actual);
+  cerrarMenu();
+  if (ruta === "pokemon") {
+    const p = porId(id);
+    if (p && estado.actual === id) { sec ? irASeccion(sec) : window.scrollTo({ top: 0 }); return; }
+    pararGrito();
+    if (!p) { estado.actual = null; vistaNoEncontrada(); subir(); }
+    else {
+      // Al cambiar de etapa se conserva la sección que se estaba leyendo
+      const mantener = antes && antes.linea && antes.linea === p.linea && !sec ? seccionVisible() : null;
+      const y = window.scrollY;
+      estado.actual = id; vistaPokemon(p);
+      const destino = sec || (mantener && mantener !== "introduccion" ? mantener : null);
+      const el = destino && document.getElementById(destino);
+      el ? el.scrollIntoView({ behavior: "instant" }) : subir(mantener ? y : 0);
+    }
+  } else {
+    pararGrito();
+    estado.actual = null;
+    if (ruta === "tipos") { vistaTipos(); subir(); }
+    else if (ruta === "" || ruta === "pokedex" || (ruta === "tipo" && TIPOS[id])) {
+      estado.tipo = ruta === "tipo" ? id : null;
+      vistaPortada();
+      ruta ? $("#indice").scrollIntoView({ behavior: "instant" }) : subir();
+    } else { vistaNoEncontrada(); subir(); }
+  }
+  $$("[data-nav]").forEach(a => a.toggleAttribute("aria-current", a.dataset.nav === "tipos" ? ruta === "tipos" : ruta !== "tipos" && ruta !== ""));
+  pintarLista();
+  if (!primera) main.focus({ preventScroll: true });
+}
+function cerrarMenu() { $("#lateral").classList.remove("abierto"); $("#abreMenu").setAttribute("aria-expanded", "false"); }
+function ampliar(base, texto) {
+  const v = $("#visorImg"); v.removeAttribute("src"); ponerImagen(v, base); v.alt = texto;
+  $("#visorTexto").textContent = texto; $("#visor").showModal();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target, p = porId(estado.actual), b = t.closest("button"), a = t.closest("a");
+  if (a) {
+    if (a.classList.contains("saltar")) { e.preventDefault(); main.focus(); return; }
+    if (a.hasAttribute("data-limpiar")) { estado.consulta = ""; $$("[data-buscar]").forEach(i => i.value = ""); pintarLista(); pintarRejilla(); }
+    if (a.getAttribute("href") === location.hash) { e.preventDefault(); navegar(); }
+    return;
+  }
+  if (b) {
+    if (b.id === "abreMenu") { const ab = $("#lateral").classList.toggle("abierto"); b.setAttribute("aria-expanded", ab); return; }
+    if (b.id === "azar") { const o = POKEMON_DATABASE.filter(q => q.id !== estado.actual); if (o.length) location.hash = "#/pokemon/" + o[Math.floor(Math.random() * o.length)].id; return; }
+    if (b.dataset.shiny) { estado.shiny = b.dataset.shiny === "1"; actualizarArte(p); }
+    else if (b.dataset.genero) { estado.genero = b.dataset.genero; actualizarArte(p); }
+    else if (b.id === "arte") ampliar(archivo(p, estado.genero, estado.shiny), $("#leyenda").textContent);
+    else if (b.dataset.ampliar) ampliar(b.dataset.ampliar, b.dataset.texto);
+    else if (b.id === "botonGrito" && audio) audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    return;
+  }
+  if (t.id === "visor") t.close();
+  if (!t.closest("#lateral")) cerrarMenu();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
+window.addEventListener("hashchange", () => navegar());
+
+$("#marca").textContent = CONFIG.nombreWiki;
+navegar(true);
+</script>
+</body>
+</html>
