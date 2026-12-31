@@ -14,7 +14,7 @@ registrarFamilia({
                                       //   Nuevo hembra.webp, Nuevo hembra Shiny.webp
                                       //   AUDIOS/Nuevo.mp3
       generos: ["macho", "hembra"],   // [] si no tiene género: usa "Nuevo.webp" y "Nuevo Shiny.webp"
-      tipos: ["planta", "dragon"],    // claves de la lista TIPOS (sin tildes)
+      tipos: ["planta", "dragon"],    // uno o dos tipos
       categoria: "...", altura: "1,0 m", peso: "10,0 kg",
       habilidad: { nombre: "...", texto: "..." },
       evolucionaDe: { id: "anterior", metodo: "Nivel 16", detalle: "de día" },

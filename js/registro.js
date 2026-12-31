@@ -7,17 +7,27 @@
 const LINEAS = {};             // carpeta -> { nombre, carpeta, concepto, shiny }
 const POKEMON_DATABASE = [];   // todos los Pokémon de todas las familias
 
+// Acepta los tipos con tildes o mayúsculas: "Eléctrico" se guarda como "electrico"
+function normalizarTipos(p) {
+  const q = { ...p }, tipo = t => limpio(String(t));
+  if (Array.isArray(p.tipos)) q.tipos = p.tipos.map(tipo);
+  if (p.firma) q.firma = { ...p.firma, tipo: tipo(p.firma.tipo) };
+  if (p.movimientos) q.movimientos = p.movimientos.map(([nivel, nombre, t, ...resto]) => [nivel, nombre, tipo(t), ...resto]);
+  return q;
+}
+const tiposUsados = p => [...new Set([...(p.tipos || []), ...(p.firma ? [p.firma.tipo] : []), ...(p.movimientos || []).map(m => m[2])])];
+
 function registrarFamilia({ pokemon = [], ...familia }) {
   const carpeta = document.currentScript.dataset.carpeta;
   LINEAS[carpeta] = { nombre: carpeta, ...familia, carpeta };
-  for (const p of pokemon) {
-    const fallos = [];
+  for (const original of pokemon) {
+    const p = normalizarTipos(original), fallos = [];
     if (!p.id) fallos.push("falta id");
     else if (POKEMON_DATABASE.some(q => q.id === p.id)) fallos.push(`el id "${p.id}" ya existe`);
     if (!p.nombre) fallos.push("falta nombre");
     if (!Number.isInteger(p.dex)) fallos.push("dex debe ser un número");
     if (!Array.isArray(p.tipos) || !p.tipos.length) fallos.push("falta tipos");
-    else p.tipos.filter(t => !TIPOS[t]).forEach(t => fallos.push(`el tipo "${t}" no existe (escríbelo en minúsculas y sin tildes)`));
+    tiposUsados(p).filter(t => !TIPOS[t]).forEach(t => fallos.push(`el tipo "${t}" no existe`));
     if (fallos.length) console.error(`[${carpeta}] No se registró ${p.nombre || p.id || "un Pokémon"}: ${fallos.join("; ")}`);
     else POKEMON_DATABASE.push({ ...p, linea: carpeta });
   }
