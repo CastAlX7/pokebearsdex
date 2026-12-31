@@ -3,6 +3,9 @@
 // campo, su sección no aparece. Este archivo no se carga en la web.
 registrarFamilia({
   nombre: "Línea de Nuevo",
+  // banner: "banner-nuevo.webp",     // opcional: IMAGENES/banner-nuevo.webp (apaisada, de 16:9 a 21:9, con bordes oscuros). Sin él no sale en el carrusel
+  // bannerTitulo: "...",             // opcional: título del carrusel; si falta se usa el nombre
+  // bannerDescripcion: "...",        // opcional: texto del carrusel; si falta se usa el concepto
   concepto: "...",                    // opcional: texto común a toda la familia
   shiny: "...",                       // opcional: cómo cambia el variocolor en la familia
   pokemon: [

@@ -2,20 +2,158 @@
 /* =====================================================================
    VISTAS
    ===================================================================== */
+/* ---------- Carrusel de la portada ----------
+   Al cargar la página se barajan las familias con banner y se muestran las
+   primeras (CONFIG.carrusel.maximo). Si un banner no se puede cargar, su
+   familia se descarta y entra la siguiente. */
+const carrusel = { cola: null, actual: 0, reloj: 0 };
+
+function barajar(lista) {
+  const a = [...lista];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function pintarCarrusel() {
+  const caja = $("#carrusel");
+  if (!caja) return;
+  clearTimeout(carrusel.reloj);
+  carrusel.cola ||= barajar(familiasConBanner());
+  const lineas = carrusel.cola.slice(0, CONFIG.carrusel.maximo), n = lineas.length;
+  if (!n) { caja.innerHTML = ""; return; }
+  carrusel.actual %= n;
+  const flecha = (dir, texto, d) => `<button class="car-flecha ${dir}" aria-label="${texto}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  caja.innerHTML = `<section class="carrusel${n > 1 ? "" : " unico"}" aria-roledescription="carrusel" aria-label="Líneas destacadas">
+    <div class="car-visor">${lineas.map((l, i) => {
+      const etapas = familia(POKEMON_DATABASE.find(p => p.linea === l.carpeta));
+      return `<div class="diapo" role="group" aria-roledescription="diapositiva" aria-label="${i + 1} de ${n}: ${attr(l.nombre)}">
+        <div class="diapo-texto"><h2>${l.bannerTitulo || l.nombre}</h2>
+          <p class="lema">${l.bannerDescripcion || l.concepto || enlacesPlano(etapas[0].intro || "")}</p>
+          <div class="etapas">${etapas.map(p => `<a class="boton" href="#/pokemon/${p.id}">${p.nombre}</a>`).join("")}</div></div>
+        <img class="diapo-arte" data-src="${codificar(l.carpeta + "/IMAGENES/" + l.banner)}" alt="${attr("Ilustración de la " + l.nombre.replace(/^Línea/, "línea"))}" width="1600" height="800" draggable="false" decoding="async">
+      </div>`; }).join("")}</div>
+    ${n > 1 ? `${flecha("ant", "Línea anterior", "M15 4l-8 8 8 8")}${flecha("sig", "Línea siguiente", "M9 4l8 8-8 8")}
+    <div class="car-puntos">${lineas.map(l => `<button aria-label="Mostrar ${attr(l.nombre)}"></button>`).join("")}</div>` : ""}
+  </section>`;
+  iniciarCarrusel($(".carrusel", caja), lineas);
+}
+
+function iniciarCarrusel(raiz, lineas) {
+  const visor = $(".car-visor", raiz), diapos = $$(".diapo", raiz), puntos = $$(".car-puntos button", raiz), n = diapos.length;
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+  const indice = i => (i + n) % n;
+  let animaciones = [], encima = false, foco = false, arrastre = null;
+
+  const cargar = i => { const im = $("img", diapos[indice(i)]); if (!im.src) im.src = im.dataset.src; };
+  $$("img", raiz).forEach((im, i) => im.addEventListener("error", () => {
+    if (!raiz.isConnected) return;
+    console.error(`[${lineas[i].carpeta}] No se encontró IMAGENES/${lineas[i].banner}`);
+    carrusel.cola = carrusel.cola.filter(l => l !== lineas[i]);
+    if (i < carrusel.actual) carrusel.actual--;
+    pintarCarrusel();
+  }));
+
+  // Deja visible solo la diapositiva actual
+  function reposo() {
+    animaciones.forEach(a => a.cancel()); animaciones = [];
+    diapos.forEach((d, i) => { d.style.transform = ""; d.classList.toggle("activa", i === carrusel.actual); d.inert = i !== carrusel.actual; });
+    puntos.forEach((b, i) => b.toggleAttribute("aria-current", i === carrusel.actual));
+    [0, 1, -1].forEach(d => cargar(carrusel.actual + d));
+  }
+  function programar() {
+    clearTimeout(carrusel.reloj);
+    if (n < 2 || encima || foco || arrastre || document.hidden || sinMovimiento.matches) return;
+    carrusel.reloj = setTimeout(() => { if (raiz.isConnected) mover(1); }, CONFIG.carrusel.segundos * 1000);
+  }
+  function animar(el, desde, hasta) {
+    const a = el.animate([{ transform: `translateX(${desde}px)` }, { transform: `translateX(${hasta}px)` }],
+      { duration: sinMovimiento.matches ? 0 : 650, easing: "cubic-bezier(.22,.7,.2,1)", fill: "both" });
+    animaciones.push(a); return a;
+  }
+  // sentido 1: la nueva entra por la derecha y todo se desliza a la izquierda
+  function mover(sentido, destino = indice(carrusel.actual + sentido), dx = 0) {
+    if (n < 2 || destino === carrusel.actual) return;
+    reposo();
+    const ancho = visor.clientWidth, sale = diapos[carrusel.actual], entra = diapos[destino];
+    cargar(destino);
+    entra.classList.add("activa");
+    animar(sale, dx, -sentido * ancho);
+    animar(entra, dx + sentido * ancho, 0).onfinish = reposo;
+    carrusel.actual = destino;
+    puntos.forEach((b, i) => b.toggleAttribute("aria-current", i === destino));
+    programar();
+  }
+
+  if (n > 1) {
+    $(".ant", raiz).addEventListener("click", () => mover(-1));
+    $(".sig", raiz).addEventListener("click", () => mover(1));
+    puntos.forEach((b, i) => b.addEventListener("click", () => mover(i > carrusel.actual ? 1 : -1, i)));
+
+    raiz.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { encima = true; programar(); } });
+    raiz.addEventListener("pointerleave", () => { encima = false; programar(); });
+    raiz.addEventListener("focusin", e => { foco = e.target.matches(":focus-visible"); programar(); });
+    raiz.addEventListener("focusout", () => { foco = false; programar(); });
+    document.addEventListener("visibilitychange", function alCambiar() {
+      raiz.isConnected ? programar() : document.removeEventListener("visibilitychange", alCambiar);
+    });
+
+    // Deslizamiento táctil: la diapositiva sigue al dedo
+    visor.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" || !e.isPrimary) return;
+      arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, activo: false };
+      programar();
+    });
+    visor.addEventListener("pointermove", e => {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      const dx = e.clientX - arrastre.x;
+      if (!arrastre.activo) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - arrastre.y)) return;
+        arrastre.activo = true; visor.setPointerCapture(e.pointerId); reposo();
+      }
+      arrastre.dx = dx;
+      const s = dx < 0 ? 1 : -1, vecina = diapos[indice(carrusel.actual + s)];
+      diapos.forEach((d, i) => d.classList.toggle("activa", i === carrusel.actual || d === vecina));
+      diapos[carrusel.actual].style.transform = `translateX(${dx}px)`;
+      vecina.style.transform = `translateX(${dx + s * visor.clientWidth}px)`;
+    });
+    const soltar = e => {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      const { dx, activo, t } = arrastre, s = dx < 0 ? 1 : -1;
+      arrastre = null;
+      if (activo) {
+        const rapido = Math.abs(dx) / Math.max(1, e.timeStamp - t) > .45;
+        if (e.type === "pointerup" && (rapido || Math.abs(dx) > visor.clientWidth * .2)) mover(s, undefined, dx);
+        else {
+          animar(diapos[indice(carrusel.actual + s)], dx + s * visor.clientWidth, s * visor.clientWidth);
+          animar(diapos[carrusel.actual], dx, 0).onfinish = reposo;
+        }
+      }
+      programar();
+    };
+    visor.addEventListener("pointerup", soltar);
+    visor.addEventListener("pointercancel", soltar);
+
+    // Desplazamiento horizontal con panel táctil o rueda: un gesto, un avance
+    let ultimaRueda = 0;
+    visor.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const nuevoGesto = e.timeStamp - ultimaRueda > 180;
+      ultimaRueda = e.timeStamp;
+      if (nuevoGesto) mover(e.deltaX > 0 ? 1 : -1);
+    }, { passive: false });
+  }
+  reposo();
+  programar();
+}
+
 function vistaPortada() {
-  const d = porId(CONFIG.destacado) || POKEMON_DATABASE[0], linea = LINEAS[d.linea];
   const presentes = Object.keys(TIPOS).filter(t => POKEMON_DATABASE.some(p => p.tipos.includes(t)));
   if (estado.tipo && !presentes.includes(estado.tipo)) presentes.push(estado.tipo);
   document.title = CONFIG.nombreWiki + ", la enciclopedia de la Pokédex regional";
   main.innerHTML = `
-  <div class="portada">
-    <div>
-      <h1>Los cuervos que vigilan dos mundos</h1>
-      <p class="lema">${linea && linea.concepto ? linea.concepto : enlacesPlano(d.intro || "")}</p>
-      <div class="etapas">${familia(d).map(p => `<a class="boton" href="#/pokemon/${p.id}">${p.nombre}</a>`).join("")}</div>
-    </div>
-    <a class="losa" href="#/pokemon/${d.id}">${img(d, primerGenero(d), false, d.nombre, "")}</a>
-  </div>
+  <h1 class="oculto-visual">${CONFIG.nombreWiki}, Pokédex regional</h1>
+  <div id="carrusel"></div>
   <div class="greca" aria-hidden="true"></div>
   <div class="indice-cab" id="indice">
     <h2>Pokédex regional</h2><p id="cuenta" aria-live="polite"></p>
@@ -27,6 +165,7 @@ function vistaPortada() {
     ${presentes.map(t => chip(t).replace("<a ", `<a ${estado.tipo === t ? 'aria-current="true"' : ""} `)).join("")}
   </div>
   <div class="rejilla" id="rejilla"></div>`;
+  pintarCarrusel();
   pintarRejilla();
 }
 

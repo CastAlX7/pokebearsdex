@@ -1,5 +1,8 @@
 registrarFamilia({
     nombre: "Línea de Qowi",
+    banner: "banner-qowi.webp",
+    bannerTitulo: "Guardianes Geotérmicos de los Andes",
+    bannerDescripcion: "Desde la timidez de Qowi hasta la potencia sísmica de Apukuy: descubre al roedor eléctrico nativo que protege las cosechas y madrigueras de la sierra con el calor de su reactor abdominal.",
     concepto: "La línea de Qowi es el roedor regional nativo de los valles y montañas andinas, inspirado en el cuy peruano. Aunque nacen como criaturas tímidas y frioleras que solo acumulan electricidad estática en su lana, el vínculo con un entrenador despierta en ellos órganos bioeléctricos capaces de canalizar corrientes geotérmicas hacia el subsuelo.",
     shiny: "En toda la línea, el variocolor aclara el pelaje hacia tonos blanco crema y dorado miel andino, transforma los mechones de lana en color terracota cálido y vuelve sus mejillas o núcleo abdominal de color turquesa.",
     pokemon: [

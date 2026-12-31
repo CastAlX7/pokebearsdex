@@ -11,5 +11,8 @@ const CONFIG = {
   extImagen: ["webp", "jpeg", "png", "jpg"],
   extAudio: ["mp3", "wav", "ogg"],
   espaciosBloqueados: 8,            // Casillas "Próximamente" tras el último registro
-  destacado: "mega-apukuru"         // id del Pokémon que aparece en la portada
+  carrusel: {                       // Banners de la portada
+    maximo: 5,                      // cuántas familias se eligen al azar en cada carga
+    segundos: 7                     // tiempo entre avances automáticos
+  }
 };

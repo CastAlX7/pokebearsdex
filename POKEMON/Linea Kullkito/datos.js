@@ -1,5 +1,8 @@
 registrarFamilia({
   nombre: "Línea de Kullkito",
+  banner: "banner-kullkito.webp",
+  bannerTitulo: "Vigías Ancestrales entre Dos Mundos",
+  bannerDescripcion: "Cuervos místicos que custodian la frontera entre Kay Pacha y Uku Pacha, liderados por el colosal Mega-Apukuru y su cristal de resonancia ancestral.",
   concepto: "La línea de Kullkito es nativa de la región, no una forma regional, y está inspirada en los cuervos y en la cosmología andina de Kay Pacha, el mundo terrenal, y Uku Pacha, el inframundo. Sus miembros son orgullosos, de temperamento fuerte y fáciles de enfadar, pero profundamente leales, a su manera, hacia los entrenadores que demuestran respeto y valía.",
   shiny: "En toda la línea, el variocolor cambia el plumaje a blanco o tonos níveos y plateados, con los detalles y la energía en rojo sangre o carmesí y los ojos de color violeta eléctrico.",
   pokemon: [
