@@ -204,9 +204,10 @@ function secciones(p) {
 function evolucion(p, fam) {
   const cols = [];
   fam.forEach(q => (cols[profundidad(q)] ||= []).push(q));
-  return `<div class="evo-caja"><div class="evo">${cols.filter(Boolean).map(col => `<div class="evo-col">${col.map(q => `<div class="evo-paso">
+  return `<div class="conmutador evo-color" role="group" aria-label="Color de la línea evolutiva"><button data-shiny="0">Normal</button><button data-shiny="1">Shiny ✨</button></div>
+  <div class="evo-caja"><div class="evo">${cols.filter(Boolean).map(col => `<div class="evo-col">${col.map(q => `<div class="evo-paso">
     ${q.evolucionaDe ? `<div class="requisito"><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8h22M16 2l7 6-7 6"/></svg><b>${q.evolucionaDe.metodo}</b>${q.evolucionaDe.detalle || ""}</div>` : ""}
-    <a class="evo-tarjeta" href="#/pokemon/${q.id}" ${q.id === p.id ? 'aria-current="page"' : ""}><div class="losa">${img(q, primerGenero(q), false, "")}</div><div class="pie"><strong>${q.nombre}</strong><div class="tipos">${q.tipos.map(chipFijo).join("")}</div></div></a></div>`).join("")}</div>`).join("")}</div></div>`;
+    <a class="evo-tarjeta" href="#/pokemon/${q.id}" ${q.id === p.id ? 'aria-current="page"' : ""}><div class="losa">${img(q, primerGenero(q), estado.shiny, "", `loading="lazy" data-evo="${q.id}"`)}</div><div class="pie"><strong>${q.nombre}</strong><div class="tipos">${q.tipos.map(chipFijo).join("")}</div></div></a></div>`).join("")}</div>`).join("")}</div></div>`;
 }
 
 function eficacia(p) {
@@ -298,6 +299,11 @@ function vistaPokemon(p) {
 function actualizarArte(p, inicial) {
   const el = $("#arteImg"), base = archivo(p, estado.genero, estado.shiny);
   if (!inicial && el.dataset.base !== base) { el.classList.add("cargando"); ponerImagen(el, base); }
+  // La línea evolutiva sigue el mismo selector Normal / Shiny que la ficha
+  if (!inicial) $$("[data-evo]").forEach(i => {
+    const q = porId(i.dataset.evo), b = archivo(q, primerGenero(q), estado.shiny);
+    if (i.dataset.base !== b) { i.classList.add("cargando"); ponerImagen(i, b); }
+  });
   el.alt = `${p.nombre} ${estado.genero}${estado.shiny ? " variocolor" : ""}`;
   $("#leyenda").textContent = `${p.nombre}${estado.genero ? " " + estado.genero : ""}, ${estado.shiny ? "variocolor" : "color normal"}`;
   $("#infobox").classList.toggle("shiny", estado.shiny);

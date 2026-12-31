@@ -178,6 +178,9 @@ a.tarjeta:hover{border-color:var(--oro);color:var(--texto)}
 .m{color:#8fc0f5}.h{color:#f5a3c4}
 
 /* Evolución */
+.evo-color{width:220px;margin:0 0 16px}
+.evo-color:has([data-shiny="1"][aria-pressed=true]){--acento:var(--carmesi)}
+.evo-tarjeta img.cargando{opacity:.35}
 .evo-caja{container-type:inline-size;overflow:hidden}
 .evo{display:flex;align-items:stretch}
 .evo-col{display:flex;flex-direction:column;gap:14px;flex:1 1 0;min-width:0}
