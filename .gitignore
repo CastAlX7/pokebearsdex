@@ -1,0 +1,6 @@
+# Buzón local de imágenes y audios sin procesar: nunca se sube
+/_ENTRADA/
+
+# Ajustes personales y temporales
+/.claude/settings.local.json
+__pycache__/
