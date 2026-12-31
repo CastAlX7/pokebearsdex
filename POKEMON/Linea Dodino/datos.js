@@ -4,7 +4,7 @@ registrarFamilia({
     bannerTitulo: "Guardianes Ancestrales de las Islas Rocosas",
     bannerDescripcion: "De polluelos que no abandonan su cascarón a colosos blindados por los acantilados costeros: descubre a la parvada prehistórica que domina las islas del litoral.",
     concepto: "La línea de Dodino es una estirpe de aves no voladoras de origen prehistórico que habita en las islas rocosas y acantilados del litoral peruano. Aunque en el pasado estuvieron al borde de la extinción, sobrevivieron refugiándose en islotes aislados donde desarrollan un fuerte instinto de parvada, cuidando colectivamente de sus crías y endureciendo su plumaje con los minerales de las rocas costeras.",
-    shiny: "En toda la línea, el variocolor transforma el plumaje azul pizarra en tonos terracota volcánico y óxido rojizo, mientras que las plumas crema adquieren un matiz dorado arena cálido.",
+    shiny: "En toda la línea, el variocolor transforma el plumaje azulado en tonos terracota volcánico y óxido rojizo, mientras que las plumas crema adquieren un matiz dorado arena cálido.",
     pokemon: [
         {
             id: "dodino", dex: 10, nombre: "Dodino",
@@ -78,7 +78,7 @@ registrarFamilia({
             ],
             stats: { ps: 75, ataque: 90, defensa: 80, atEsp: 45, defEsp: 60, velocidad: 65 },
             rol: "Atacante físico sólido y equilibrado que aprovecha movimientos de contacto y de tipo Tierra antes de adquirir su blindaje definitivo.",
-            shiny: "Dodoround variocolor sustituye su plumaje azul pizarra por un rojo terracota intenso y tiñe su pecho, alas y cola de dorado arena.",
+            shiny: "Dodoround variocolor sustituye su plumaje verde azulado por un rojo terracota intenso y tiñe su pecho, alas y cola de dorado arena.",
             movimientos: [
                 ["Evolución", "Golpe Cabeza", "normal", "Físico", 70, 100, 15],
                 ["Nv. 22", "Excavar", "tierra", "Físico", 80, 100, 10],
