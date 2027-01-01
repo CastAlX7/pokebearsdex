@@ -12,6 +12,8 @@ registrarFamilia({
     {
       id: "nuevo",                    // único, en minúsculas y sin espacios
       dex: 4,                         // número de Pokédex
+      // mega: true,                  // opcional: es una megaevolución (usa el número de su forma base)
+      // gigamax: true,               // opcional: es una forma Gigamax (usa el número de su forma base)
       nombre: "Nuevo",                // debe coincidir con los archivos:
                                       //   IMAGENES/Nuevo macho.webp, Nuevo macho Shiny.webp,
                                       //   Nuevo hembra.webp, Nuevo hembra Shiny.webp

@@ -130,7 +130,7 @@ a.tarjeta:hover{border-color:var(--oro);color:var(--texto)}
 .infobox{float:right;width:344px;margin:0 0 26px 32px;background:var(--panel);border:1px solid var(--acento);border-radius:6px;overflow:hidden;transition:border-color .3s}
 .infobox.shiny{--acento:var(--carmesi)}
 .ib-tabs{display:flex;background:#0f1115}
-.ib-tabs a{flex:1 1 auto;padding:9px 4px;text-align:center;font-size:.94rem;font-weight:700;color:var(--suave);text-decoration:none;white-space:nowrap}
+.ib-tabs a{flex:1 1 auto;display:grid;align-content:center;padding:9px 4px;text-align:center;font-size:.94rem;font-weight:700;color:var(--suave);text-decoration:none;line-height:1.2}
 .ib-tabs a:focus-visible{outline-offset:-2px}
 .ib-tabs a:hover{color:var(--texto)}
 .ib-tabs a[aria-current]{background:var(--panel);color:var(--acento);box-shadow:inset 0 2px 0 var(--acento)}

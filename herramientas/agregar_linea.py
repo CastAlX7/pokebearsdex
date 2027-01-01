@@ -76,6 +76,11 @@ def generos_de(p):
     return ["macho", "hembra"] if g is None else g
 
 
+def es_forma(p):
+    """Las megaevoluciones y formas Gigamax comparten número con su forma base."""
+    return bool(p.get("mega") or p.get("gigamax"))
+
+
 def validar_datos(carpeta, familia, otras, tipos):
     """Devuelve (errores, avisos) sobre el contenido de datos.js."""
     errores, avisos = [], []
@@ -103,11 +108,11 @@ def validar_datos(carpeta, familia, otras, tipos):
         dex = p.get("dex")
         if not isinstance(dex, int) or isinstance(dex, bool):
             errores.append(f"{quien}: dex debe ser un número entero")
-        elif not p.get("mega"):
+        elif not es_forma(p):
             if dex in vistos_dex:
                 avisos.append(f"{quien}: comparte el n.º {dex} con {vistos_dex[dex]}")
             vistos_dex[dex] = quien
-            choque = [q["nombre"] for _, q in ajenos.values() if q.get("dex") == dex and not q.get("mega")]
+            choque = [q["nombre"] for _, q in ajenos.values() if q.get("dex") == dex and not es_forma(q)]
             if choque:
                 errores.append(f"{quien}: el n.º {dex} ya es de {', '.join(choque)}")
         g = generos_de(p)
@@ -268,7 +273,7 @@ def agregar(raiz, carpeta, revisar, reemplazar):
     print(f"Línea:     {carpeta}")
     for p in familia["pokemon"]:
         g = generos_de(p)
-        print(f"  n.º {p['dex']:03d} {p['nombre']}{' (mega)' if p.get('mega') else ''}: {' y '.join(g) if g else 'sin género'}")
+        print(f"  n.º {p['dex']:03d} {p['nombre']}{' (mega)' if p.get('mega') else ' (gigamax)' if p.get('gigamax') else ''}: {' y '.join(g) if g else 'sin género'}")
     for aviso in avisos:
         print("AVISO:    ", aviso)
     if errores:

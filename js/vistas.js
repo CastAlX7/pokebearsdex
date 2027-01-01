@@ -253,9 +253,10 @@ function infobox(p, fam) {
     ["Categoría", p.categoria], [p.tipos.length > 1 ? "Tipos" : "Tipo", `<div class="tipos">${p.tipos.map(chip).join("")}</div>`],
     ["Habilidad", p.habilidad && `<b>${p.habilidad.nombre}</b><br>${p.habilidad.texto}`],
     ["Altura", p.altura], ["Peso", p.peso],
-    [p.mega ? "Forma base" : "Evoluciona de", previo && enl(previo)],
-    ["Evoluciona a", hijos.filter(q => !q.mega).map(enl).join(", ")],
+    [p.mega || p.gigamax ? "Forma base" : "Evoluciona de", previo && enl(previo)],
+    ["Evoluciona a", hijos.filter(q => !q.mega && !q.gigamax).map(enl).join(", ")],
     ["Megaevolución", hijos.filter(q => q.mega).map(enl).join(", ")],
+    ["Forma Gigamax", hijos.filter(q => q.gigamax).map(enl).join(", ")],
     ["Movimiento característico", p.firma && p.firma.nombre]
   ].filter(f => f[1]);
   return `<aside class="infobox ${estado.shiny ? "shiny" : ""}" id="infobox" aria-label="Ficha de ${attr(p.nombre)}">
