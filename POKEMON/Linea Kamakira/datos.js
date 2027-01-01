@@ -31,7 +31,7 @@ registrarFamilia({
                 { version: "Uku Pacha", texto: "Vaga en absoluta soledad arrastrando su cuerpo inestable. Cuando el dolor de su mutación aumenta, ataca con furia ciega todo lo que encuentra." }
             ],
             stats: { ps: 65, ataque: 70, defensa: 60, atEsp: 75, defEsp: 60, velocidad: 40 },
-            rol: "Criatura resistente de tipo Agua / Veneno capaz de desgastar al rival con estados alterados y castigar al atacante al caer debilitada gracias a Resquicio.",
+            rol: "Etapa inicial lenta y frágil, pero capaz de desgastar al rival gracias a su combinación de tipos Agua / Veneno, sus estados alterados y su habilidad Resquicio.",
             shiny: "Kamakira variocolor presenta una piel gris ceniza fría con branquias y espinas dorsales iluminadas en azul nuclear.",
             movimientos: [
                 ["Nv. 1", "Ácido", "veneno", "Especial", 40, 100, 30],
@@ -128,7 +128,7 @@ registrarFamilia({
             biologia: [
                 {
                     titulo: "Desbordamiento y aniquilación", parrafos: [
-                        "Al gigamaxizarse, la radiación contenida en su interior desborda por completo su cuerpo en llamaradas violetas. Su mandíbula inferior se divide en dos mitades laterales para enfocar su movimiento exclusivo, Gigaradiación.",
+                        "Al gigamaxizarse, la radiación contenida en su interior desborda por completo su cuerpo en llamaradas violetas. Su mandíbula inferior se divide en dos mitades laterales —formando tres secciones junto con la superior— para enfocar su movimiento exclusivo, Gigaradiación.",
                         "En este estado solo busca vaciar el dolor de su núcleo descargando su rayo de plasma hasta reducir a escombros todo lo que lo rodea."
                     ]
                 }
@@ -143,11 +143,11 @@ registrarFamilia({
                 { version: "Uku Pacha", texto: "Una figura solitaria envuelta en nubes carmesí que desata su radiación sin descanso para calmar la agonía que lo consume." }
             ],
             stats: { ps: 110, ataque: 105, defensa: 100, atEsp: 135, defEsp: 95, velocidad: 55 },
-            rol: "Forma colosal enfocada en arrasar equipos rivales mediante su movimiento Gigamax exclusivo, capaz de perforar protecciones y dejar el campo irradiado.",
+            rol: "Forma colosal enfocada en arrasar equipos rivales mediante su movimiento Gigamax exclusivo, capaz de ignorar habilidades, perforar protecciones y dejar el campo rival irradiado.",
             shiny: "Gojirashin Gigamax variocolor alcanza una temperatura crítica superior al azul de sus etapas previas, cambiando el resplandor violeta de sus placas y haz de plasma por un blanco incandescente con bordes dorado ámbar, y tiñendo sus nubes Dinamax de azul eléctrico.",
             firma: {
                 nombre: "Gigaradiación", tipo: "dragón", categoria: "Especial", potencia: 140, precision: 100, pp: 5,
-                texto: "Movimiento Gigamax exclusivo de Gojirashin. Concentra toda su radiación en un rayo de plasma que ignora habilidades del objetivo."
+                texto: "Movimiento Gigamax exclusivo de Gojirashin. Concentra toda su radiación en un rayo de plasma que ignora habilidades, atraviesa protecciones y deja el campo rival irradiado."
             },
             movimientos: [
                 ["Gigamax", "Gigaradiación", "dragón", "Especial", 140, 100, 5],
