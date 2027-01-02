@@ -4,7 +4,7 @@ registrarFamilia({
     bannerTitulo: "Tres Pañuelos, Tres Destinos de Honor",
     bannerDescripcion: "De cachorros juguetones sin rumbo a guerreros juramentados bajo tres pañuelos históricos: descubre el linaje pug cuyos clanes disputan la supremacía de la región.",
     concepto: "La línea de Pakô es una estirpe exclusivamente masculina de Pokémon caninos inspirada en el perro pug y las tres grandes eras históricas del Perú. Mientras los Pakô solo piensan en jugar, al evolucionar a Pakarius comienzan a forjar sus ideales para elegir una de tres facciones —Incaica, Conquistadora o Virreinal— al equiparse con el pañuelo correspondiente. Sus contrapartes femeninas pertenecen a una línea distinta (Tukîs y Tukiruls), cuyas evoluciones actúan como líderes o complementos dentro de cada clan. Cada manada reúne únicamente a miembros de una misma facción y suele enfrentarse en feroces disputas territoriales contra clanes rivales.",
-    shiny: "En toda la línea, el variocolor transforma el pelaje beige dorado en negro carbón con máscara plateada (o invierte el manto oscuro de Viceroy-pakarius a marfil y oro), mientras cada facción adopta una paleta real alternativa.",
+    shiny: "En toda la línea, el variocolor transforma el pelaje claro (beige dorado en Pakô y Pakarius, o marrón rojizo en Inti-pakarius) en negro carbón con máscara plateada, o invierte el pelaje oscuro de Viceroy-pakarius a gris platino, mientras cada facción adopta una indumentaria real alternativa.",
     pokemon: [
         {
             id: "pako", dex: 16, nombre: "Pakô",
@@ -35,7 +35,7 @@ registrarFamilia({
                 { version: "Kay Pacha", texto: "Aún no comprende las rivalidades de los adultos y solo busca jugar. Muchos entrenadores creen que el trato que recibe en esta etapa define su futura facción." },
                 { version: "Uku Pacha", texto: "La pequeña marca de rombo en su frente y el pañuelo de su cuello cambian de forma conforme madura y empieza a forjar sus propios ideales." }
             ],
-            stats: { ps: 55, ataque: 60, defensa: 50, atEsp: 40, defEsp: 45, velocidad: 55 },
+            stats: { ps: 50, ataque: 55, defensa: 45, atEsp: 35, defEsp: 40, velocidad: 65 },
             rol: "Cachorro equilibrado de tipo Normal pensado para las primeras rutas, muy útil fuera de combate gracias a Recogida.",
             shiny: "Pakô variocolor cambia su pelaje beige por un tono negro carbón intenso, invierte su máscara y orejas a gris plateado y tiñe su pañuelo de azul celeste pálido.",
             movimientos: [
@@ -71,7 +71,7 @@ registrarFamilia({
                 { version: "Kay Pacha", texto: "Entrena sin descanso mientras decide qué camino seguir. El pañuelo deshilachado de su cuello da fe de los combates que ha librado." },
                 { version: "Uku Pacha", texto: "Sus ojos grises aún no muestran el color de ninguna facción. Al alcanzar el nivel 35 y ganar un combate portando un pañuelo especial, su destino queda sellado." }
             ],
-            stats: { ps: 70, ataque: 90, defensa: 70, atEsp: 50, defEsp: 65, velocidad: 80 },
+            stats: { ps: 65, ataque: 85, defensa: 65, atEsp: 45, defEsp: 60, velocidad: 75 },
             rol: "Atacante físico ágil de tipo Normal / Lucha capaz de golpear con gran fuerza gracias a Agallas antes de elegir su especialización final.",
             shiny: "Pakarius variocolor luce pelaje negro carbón con máscara y orejas plateadas, pañuelo blanco ceniza y vendas de color carmesí oscuro en las patas.",
             movimientos: [
@@ -107,7 +107,7 @@ registrarFamilia({
                 { version: "Kay Pacha", texto: "Combina una fuerza física colosal con el dominio mágico de los astros. Canaliza su hacha dorada para invocar la guía de los espíritus ancestrales en las constelaciones." },
                 { version: "Uku Pacha", texto: "Antiguos guerreros de un imperio olvidado que custodian tesoros sagrados. Mantienen una guerra eterna contra los Viceroy-pakarius para impedir que saqueen sus reliquias." }
             ],
-            stats: { ps: 90, ataque: 115, defensa: 80, atEsp: 105, defEsp: 80, velocidad: 75 },
+            stats: { ps: 85, ataque: 105, defensa: 75, atEsp: 100, defEsp: 75, velocidad: 60 },
             rol: "Coloso ofensivo mixto de tipo Psíquico / Lucha que une fuerza bruta y poder astral, ideal para castigar ataques Siniestros con Justiciero.",
             shiny: "Inti-pakarius variocolor oscurece su pelaje a tono carbón, cambia los adornos de oro por platino, tiñe su capa y plumas de verde jade y vuelve violeta su pañuelo.",
             firma: {
@@ -147,12 +147,12 @@ registrarFamilia({
                 { version: "Kay Pacha", texto: "Una armadura viviente forjada en el fragor de incontables batallas. Su agilidad y maestría con las hojas de sus brazos lo vuelven un duelista implacable." },
                 { version: "Uku Pacha", texto: "Solo si un rival logra llevarlo al límite absoluto se retira el casco en señal de honor, revelando brevemente el alma atrapada en su interior metálico." }
             ],
-            stats: { ps: 85, ataque: 120, defensa: 110, atEsp: 50, defEsp: 75, velocidad: 85 },
-            rol: "Duelista físico ágil y resistente de tipo Acero / Lucha, capaz de asegurar impactos críticos y golpes devastadores gracias a Indefenso.",
+            stats: { ps: 80, ataque: 115, defensa: 105, atEsp: 45, defEsp: 75, velocidad: 80 },
+            rol: "Duelista físico ágil y resistente de tipo Acero / Lucha: Indefenso hace que sus golpes acierten siempre y Duelo de Acero le da más opciones de golpe crítico.",
             shiny: "Conquis-pakarius variocolor oscurece su armadura a acero obsidiana con ribetes dorados, tiñe su pañuelo de rojo carmesí y cambia su capa a verde oscuro.",
             firma: {
                 nombre: "Duelo de Acero", tipo: "acero", categoria: "Físico", potencia: 95, precision: 100, pp: 10,
-                texto: "Desata una combinación veloz con las hojas de sus brazos. Tiene alta probabilidad de golpe crítico y nunca falla."
+                texto: "Desata una combinación veloz con las hojas de sus brazos. Tiene alta probabilidad de golpe crítico."
             },
             movimientos: [
                 ["Evolución", "Duelo de Acero", "acero", "Físico", 95, 100, 10],
@@ -192,7 +192,7 @@ registrarFamilia({
                 { version: "Kay Pacha", texto: "Perdió la vista y el oído al aceptar el poder maldito del Pañuelo Virrey. Usa las sombras blancas para percibir a sus rivales y materializar espadas flotantes." },
                 { version: "Uku Pacha", texto: "Lo que parece un sombrero sobre su cabeza es en realidad una cicatriz de su evolución. Vive en guerra constante contra los Inti-pakarius por el saqueo de antiguas riquezas." }
             ],
-            stats: { ps: 80, ataque: 115, defensa: 75, atEsp: 80, defEsp: 80, velocidad: 95 },
+            stats: { ps: 75, ataque: 110, defensa: 70, atEsp: 75, defEsp: 75, velocidad: 95 },
             rol: "Atacante físico veloz de tipo Siniestro / Lucha que castiga reducciones de estadísticas con Competitivo y ataca a distancia mediante armas de sombra blanca.",
             shiny: "Viceroy-pakarius variocolor invierte su paleta: aclara su pelaje oscuro a un tono gris platino plateado, vuelve su manto y protuberancia de color blanco marfil con oro y tiñe su pañuelo de azul zafiro.",
             firma: {
@@ -204,7 +204,7 @@ registrarFamilia({
                 ["Nv. 38", "Tajo Umbrío", "siniestro", "Físico", 70, 100, 15],
                 ["Nv. 43", "Patada Salto Alta", "lucha", "Físico", 130, 90, 10],
                 ["Nv. 48", "Golpe Bajo", "siniestro", "Físico", 70, 100, 5],
-                ["Nv. 54", "Maquinación", "siniestro", "Estado", null, null, 20]
+                ["Nv. 54", "Danza Espada", "normal", "Estado", null, null, 20]
             ]
         }
     ]
